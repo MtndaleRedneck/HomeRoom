@@ -8,7 +8,7 @@ buildscript {
         // AGP 9 ships built-in Kotlin and pulls in KGP 2.2.10 by default.
         // Pin the current stable Kotlin Gradle plugin on top of it, as the
         // AGP 9.0 release notes ("Upgrade to a higher KGP version") describe.
-        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0'
     }
 }
 
