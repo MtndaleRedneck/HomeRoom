@@ -151,7 +151,8 @@ class SettingsScreen(context:Context):Screen(context) {
         }
         val checkBtn=text(context,btnLabel,14f,C.onAccent,true).apply {
             gravity=Gravity.CENTER
-            background=accentFill(context,14f)
+            background=accentFill(context,18f)
+            elevation=dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
             isEnabled=!busy
             alpha=if(isEnabled) 1.0f else 0.6f
             pressIn()
