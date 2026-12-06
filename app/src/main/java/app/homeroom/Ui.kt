@@ -562,3 +562,18 @@ object DialogRegistry {
 }
 fun <T : android.app.Dialog> T.showTracked(): T { DialogRegistry.track(this); show(); return this }
 fun android.app.AlertDialog.Builder.showTracked(): android.app.AlertDialog = create().also { DialogRegistry.track(it); it.show() }
+
+/** Samsung One UI squircle outline: the in-app icon shape when the launcher's own shape can't be detected (Design Language s3). */
+fun squircleOutline(): android.view.ViewOutlineProvider = object : android.view.ViewOutlineProvider() {
+    override fun getOutline(view: View, outline: android.graphics.Outline) {
+        val w = view.width.toFloat(); val h = view.height.toFloat()
+        val p = android.graphics.Path()
+        p.moveTo(w * .5f, 0f)
+        p.cubicTo(w * .9f, 0f, w, h * .1f, w, h * .5f)
+        p.cubicTo(w, h * .9f, w * .9f, h, w * .5f, h)
+        p.cubicTo(w * .1f, h, 0f, h * .9f, 0f, h * .5f)
+        p.cubicTo(0f, h * .1f, w * .1f, 0f, w * .5f, 0f)
+        p.close()
+        outline.setConvexPath(p)
+    }
+}

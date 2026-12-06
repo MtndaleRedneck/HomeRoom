@@ -29,7 +29,7 @@ class SetupScreen(context: Context) : Screen(context) {
         // 1.9: app tile, then the same wording, a
         // five-segment progress strip, and the steps in one card with status
         // dots. Step names, states, details and next lines are 1.8-verbatim.
-        body.addView(text(context,"H",26f,C.onAccent,true).apply {gravity=Gravity.CENTER;background=accentFill(context,16f)},android.widget.LinearLayout.LayoutParams(dp(56),dp(56)).apply {bottomMargin=dp(16)})
+        body.addView(android.widget.ImageView(context).apply {setImageResource(R.drawable.app_icon);scaleType=android.widget.ImageView.ScaleType.CENTER_CROP;outlineProvider=squircleOutline();clipToOutline=true;importantForAccessibility=View.IMPORTANT_FOR_ACCESSIBILITY_NO},android.widget.LinearLayout.LayoutParams(dp(56),dp(56)).apply {bottomMargin=dp(16)})
         body.addView(text(context,"HomeRoom",30f,C.text,true))
         body.addView(text(context,"Connect step by step",18f,C.text,true))
         body.addView(text(context,"Paste the whole one-use connection link from your server's connect page. Keep the link private.",14f,C.muted))
