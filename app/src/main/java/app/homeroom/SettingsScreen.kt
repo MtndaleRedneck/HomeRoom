@@ -69,7 +69,7 @@ class SettingsScreen(context:Context):Screen(context) {
         val owner=host.session.ownerName ?: "You"
         val ownerCard=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;background=rounded(C.surface,dp(16).toFloat());setPadding(dp(16),dp(12),dp(16),dp(12))}
         // 1.9: square avatar tile (rounded corners) instead of the circle.
-        ownerCard.addView(text(context,owner.take(1),22f,C.onAccent,true).apply {gravity=Gravity.CENTER;background=rounded(C.owner,dp(12).toFloat())},LinearLayout.LayoutParams(dp(44),dp(44)).apply {rightMargin=dp(12)})
+        ownerCard.addView(text(context,owner.take(1),22f,C.onAccent,true).apply {gravity=Gravity.CENTER;background=accentFill(context,14f)},LinearLayout.LayoutParams(dp(44),dp(44)).apply {rightMargin=dp(12)})
         val ownerCopy=column(context)
         ownerCopy.addView(text(context,owner+" · Owner",18f,C.text,true))
         val server=try {java.net.URI(host.session.serverUrl.orEmpty()).host ?: "HomeRoom"} catch(_:Exception) {"HomeRoom"}
