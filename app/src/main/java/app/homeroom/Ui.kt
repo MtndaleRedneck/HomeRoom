@@ -30,7 +30,7 @@ object C {
     val surfaceAlt get() = themed("#2E2E36", "#e8eff5")
     val text get() = themed("#F5F5F7", "#17232f")
     val muted get() = themed("#9696A0", "#536474")
-    val disabled get() = themed("#8C8C96", "#768594")
+    val disabled get() = themed("#6E6E78", "#768594")
     val divider get() = themed("#33333B", "#d5dde4")
     val amber get() = themed("#f0a23c", "#8a5700")
     val green get() = themed("#3fbf7f", "#167741")
@@ -188,7 +188,7 @@ fun button(context: Context, label: CharSequence, primary: Boolean = true, onCli
         stateListAnimator = null
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 14f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
+        background = if (primary) accentFill(context, 18f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
         setOnClickListener { onClick() }
@@ -274,8 +274,9 @@ fun tapHaptic(view: View) {
 }
 
 /**
- * Press-in feedback: the view sinks to 0.94 and dims ~15% while held, easing
- * back on release or cancel. The haptic fires on the down, like BingeMote's
+ * Press-in feedback: the view sinks to 0.94 and a 15% black overlay lies over
+ * its background while held (a view with no background dims 15% instead),
+ * easing back on release or cancel. The haptic fires on the down, like BingeMote's
  * PressTile. Returns false from the touch listener so clicks still land.
  */
 private val pressAttachListeners = java.util.WeakHashMap<View, View.OnAttachStateChangeListener>()
@@ -293,6 +294,7 @@ fun View.pressIn(haptic:Boolean=true) {
         if(!pressed) return
         pressed=false
         releasing=true
+        v.background?.clearColorFilter()
         v.animate().scaleX(1f).scaleY(1f).alpha(baseAlpha).translationZ(0f).setDuration(120).withEndAction { releasing=false }.start()
     }
     setOnTouchListener { v, ev ->
@@ -303,7 +305,12 @@ fun View.pressIn(haptic:Boolean=true) {
                     if (releasing) { v.animate().cancel(); releasing=false } else if (!pressed) baseAlpha=v.alpha
                     pressed=true
                     if (haptic) tapHaptic(v)
-                    v.animate().scaleX(0.94f).scaleY(0.94f).alpha(baseAlpha*0.85f).translationZ(if (v.elevation>0f) -v.dp(4).toFloat() else 0f).setDuration(90).start()
+                    // 15% black over the drawn background (follows its rounded shape); no background: dim 15%.
+                    val dimAlpha = if (v.background != null) {
+                        v.background.mutate().colorFilter = android.graphics.PorterDuffColorFilter(android.graphics.Color.argb(38, 0, 0, 0), android.graphics.PorterDuff.Mode.SRC_ATOP)
+                        baseAlpha
+                    } else baseAlpha * 0.85f
+                    v.animate().scaleX(0.94f).scaleY(0.94f).alpha(dimAlpha).translationZ(if (v.elevation>0f) -v.dp(4).toFloat() else 0f).setDuration(90).start()
                 }
             }
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> release(v)
@@ -315,7 +322,7 @@ fun View.pressIn(haptic:Boolean=true) {
     val l=object: View.OnAttachStateChangeListener {
         override fun onViewAttachedToWindow(v:View) {}
         override fun onViewDetachedFromWindow(v:View) {
-            if(pressed || releasing) {pressed=false;releasing=false;v.animate().cancel();v.scaleX=1f;v.scaleY=1f;v.translationZ=0f;v.alpha=baseAlpha}
+            if(pressed || releasing) {pressed=false;releasing=false;v.animate().cancel();v.background?.clearColorFilter();v.scaleX=1f;v.scaleY=1f;v.translationZ=0f;v.alpha=baseAlpha}
         }
     }
     pressAttachListeners[this]=l
@@ -464,7 +471,7 @@ fun actionButton(context: Context, label: CharSequence, primary: Boolean = true,
         minHeight = context.dp(48)
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 14f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
+        background = if (primary) accentFill(context, 18f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
         setOnClickListener { onClick() }
@@ -555,18 +562,3 @@ object DialogRegistry {
 }
 fun <T : android.app.Dialog> T.showTracked(): T { DialogRegistry.track(this); show(); return this }
 fun android.app.AlertDialog.Builder.showTracked(): android.app.AlertDialog = create().also { DialogRegistry.track(it); it.show() }
-
-/** Samsung One UI squircle outline (design language section 3 fallback shape). */
-fun squircleOutline(): android.view.ViewOutlineProvider = object : android.view.ViewOutlineProvider() {
-    override fun getOutline(view: View, outline: android.graphics.Outline) {
-        val w = view.width.toFloat(); val h = view.height.toFloat()
-        val p = android.graphics.Path()
-        p.moveTo(w * .5f, 0f)
-        p.cubicTo(w * .9f, 0f, w, h * .1f, w, h * .5f)
-        p.cubicTo(w, h * .9f, w * .9f, h, w * .5f, h)
-        p.cubicTo(w * .1f, h, 0f, h * .9f, 0f, h * .5f)
-        p.cubicTo(0f, h * .1f, w * .1f, 0f, w * .5f, 0f)
-        p.close()
-        outline.setConvexPath(p)
-    }
-}
