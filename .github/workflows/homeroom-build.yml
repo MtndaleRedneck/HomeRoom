@@ -690,7 +690,7 @@ jobs:
             python3 ci/anr-guard.py i-feedback-empty || exit 1
             adb exec-out screencap -p > i-feedback-empty.png
             python3 ci/anr-guard.py --check i-feedback-empty || exit 1
-            XY=$(python3 ci/ui-tap.py "What happened") && adb shell input tap $XY
+            XY=$(python3 ci/ui-tap.py "Your message") && adb shell input tap $XY
             sleep 1
             adb shell input text "Synthetic%sUI%stest%smessage"
             sleep 2
