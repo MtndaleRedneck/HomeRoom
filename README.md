@@ -6,7 +6,7 @@
 
 A private chat space on your own server, with rooms per project, saved place in every chat, pictures and files, and shared rules.
 
-## Features
+## How it works
 
 - Connect with a one-use link from your server's connect page
 - Stacked notifications: recent messages grouped per room, cleared when read
