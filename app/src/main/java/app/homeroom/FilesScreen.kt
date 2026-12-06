@@ -32,7 +32,7 @@ class FilesScreen(context:Context):Screen(context) {
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) { render() }
             override fun afterTextChanged(s:android.text.Editable?) {}
         })
-        body.setPadding(dp(16),dp(8),dp(16),dp(110));body.addView(note)
+        body.setPadding(dp(16),dp(8),dp(16),navClearancePx(context));body.addView(note)
         root.addView(ScrollView(context).apply { addView(body) },LinearLayout.LayoutParams(-1,0,1f));addView(root,LayoutParams(-1,-1))
     }
     override fun onAccentChanged() { buildChips();if(files.isNotEmpty()) render() }

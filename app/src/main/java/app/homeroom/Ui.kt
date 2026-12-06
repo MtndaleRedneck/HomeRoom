@@ -456,10 +456,15 @@ fun iconTile(context: Context, res: Int, tint: Int = C.accentText): android.widg
 /** Section card: surface, 16dp corners, 16dp padding. Title is optional (17sp semibold). */
 fun sectionCard(context: Context, title: String? = null): LinearLayout =
     column(context).apply {
-        background = rounded(C.surface, context.dp(16).toFloat())
-        setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(12))
-        if (title != null) addView(text(context, title, 17f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(8) })
+        // BingeMote's card: Card2 fading to Card (top to bottom), 16dp corners, 16dp padding, title inside the card.
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(16).toFloat() }
+        setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(16))
+        if (title != null) addView(text(context, title, 17f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
     }
+
+/** Bottom padding that lets a scrolling page end just above the floating nav: nav height + its 16dp margin + one 14dp card gap. */
+fun navClearancePx(context: Context): Int =
+    navHeightFor(context.resources.displayMetrics.density, context.resources.configuration.fontScale) + context.dp(16) + context.dp(14)
 
 /** Primary action: accent fill, dark label (the app accent, same as BingeMote's primary buttons). */
 fun actionButton(context: Context, label: CharSequence, primary: Boolean = true, onClick: () -> Unit): TextView =
