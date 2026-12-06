@@ -75,7 +75,7 @@ class FeedbackScreen(context:Context):Screen(context) {
         edit.setPadding(dp(12),dp(10),dp(12),dp(10))
         // TYPE_CLASS_TEXT | TYPE_TEXT_FLAG_MULTI_LINE | TYPE_TEXT_FLAG_CAP_SENTENCES
         edit.inputType=147457
-        // Hard cap so the preview, GitHub body, form field and the private room all carry exactly the typed text (nothing is cut silently).
+        // Hard cap (MAX_MESSAGE): the field accepts no more than that, typed or pasted, and there is no counter. The preview, GitHub body, form field and the private room all carry exactly the text in the field, so nothing is cut after it is accepted.
         edit.filters=arrayOf(messageFilter())
         messageCard.addView(edit,LinearLayout.LayoutParams(-1,-2))
         val previewCard=sectionCard(context,"What will be sent")
