@@ -35,7 +35,7 @@ class ReviewRenderTest {
         a.cacheRooms(rooms())
         return controller to a
     }
-    private fun render(a:MainActivity,screen:Screen,title:String,tab:Int?,name:String,chat:Boolean=false,h:Int=2340) {
+    private fun render(a:MainActivity,screen:Screen,title:String,tab:Int?,name:String,chat:Boolean=false,h:Int=2340,scrollBottom:Boolean=false) {
         val frame=a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val content=field(a,"content").get(a) as FrameLayout
         content.removeAllViews();content.addView(screen,FrameLayout.LayoutParams(-1,-1))
@@ -73,6 +73,8 @@ class ReviewRenderTest {
         }
         frame.setPadding(0,72,0,72)
         frame.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));frame.layout(0,0,1080,h)
+        if(scrollBottom){val sv=(screen as android.view.ViewGroup).getChildAt(0) as android.widget.ScrollView;sv.scrollTo(0,maxOf(0,sv.getChildAt(0).height-sv.height))}
+        if(scrollBottom){val sv=(screen as android.view.ViewGroup).getChildAt(0) as android.widget.ScrollView;sv.scrollTo(0,maxOf(0,sv.getChildAt(0).height-sv.height))}
         nav.backdropChanged()
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100))
         val bitmap=Bitmap.createBitmap(1080,h,Bitmap.Config.ARGB_8888);val canvas=Canvas(bitmap);canvas.drawColor(C.bg);frame.draw(canvas)
@@ -95,7 +97,7 @@ class ReviewRenderTest {
         fileList.addAll(listOf(RoomFile("apk","alpha-1.8-b215.apk","application/vnd.android.package-archive",25270682,"Joss","2026-11-10T14:12:00Z"),RoomFile("pdf","review-notes-1.8.pdf","application/pdf",188416,"Ari","2026-11-10T13:04:00Z"),RoomFile("link","Release page, build 215","",0,"Joss","2026-11-09T15:00:00Z",kind="link",url="https://example.com")))
         call(files,"buildChips");call(files,"render");render(a,files,"Files",R.id.nav_files,"files")
         val settings=SettingsScreen(a);field(settings,"rooms").set(settings,roster);field(settings,"devicesLoaded").set(settings,true);field(settings,"devices").set(settings,listOf(OwnerDevice("phone","This phone",null,null),OwnerDevice("browser","Browser",null,"2026-11-09T15:00:00Z")))
-        call(settings,"rebuild");render(a,settings,"Settings",R.id.nav_settings,"settings");render(a,settings,"Settings",R.id.nav_settings,"settings-tall",h=3400)
+        call(settings,"rebuild");render(a,settings,"Settings",R.id.nav_settings,"settings");render(a,settings,"Settings",R.id.nav_settings,"settings-bottom",scrollBottom=true)
         val chat=RoomScreen(a,roster.first())
         @Suppress("UNCHECKED_CAST")val events=field(chat,"events").get(chat) as MutableList<ChatEvent>
         listOf("Build 214 of Project Alpha 1.8 is up: one Recents button, no Search.","Checked it: same signing cert, six files changed. Clean.","@Joss measure the key height on my phone first.","155 px per letter row at the default height. No change needed.","@Ari check the math too?").forEachIndexed {i,body->
