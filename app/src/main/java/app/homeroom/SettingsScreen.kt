@@ -16,7 +16,7 @@ class SettingsScreen(context:Context):Screen(context) {
     private var devicesLoaded=false
     private var rooms=listOf<Room>()
     init {
-        col.setPadding(dp(16),dp(8),dp(16),dp(110))
+        col.setPadding(dp(16),dp(8),dp(16),navClearancePx(context))
         addView(ScrollView(context).apply {addView(col)},LayoutParams(-1,-1))
     }
     override fun onShow() {
@@ -30,13 +30,11 @@ class SettingsScreen(context:Context):Screen(context) {
             catch(_:Exception) {devicesError=true;rebuild()}
         }
     }
-    // 1.9: section labels sit OUTSIDE the cards in
-    // small capitals (display-only caps; the underlying text keeps its locked wording).
+    // Section titles sit INSIDE the card, like BingeMote (17sp, in the card's first row).
     private fun group(title:String?):LinearLayout {
-        if(title!=null) col.addView(text(context,title,12f,C.muted,true).apply {setAllCaps(true);letterSpacing=0.08f},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(18);bottomMargin=dp(6);leftMargin=dp(4)})
-        val card=sectionCard(context)
-        card.tag=0
-        col.addView(card,LinearLayout.LayoutParams(-1,-2).apply {if(title==null)topMargin=dp(14)})
+        val card=sectionCard(context,title)
+        card.tag=if(title!=null) 1 else 0
+        col.addView(card,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
         return card
     }
     private fun divide(card:LinearLayout) {
@@ -95,17 +93,11 @@ class SettingsScreen(context:Context):Screen(context) {
         // privacy (the screen and gate machinery already exist; only the
         // entry was missing from Settings).
         val privacy=group("Privacy")
-        row(privacy,"App lock and privacy","Fingerprint or PIN, lock screen and recent apps","›",R.drawable.ic_lock) {host.openPage("App lock and privacy",PrivacyScreen(context))}
-        // 1.7: shared Feel section (BingeMote wording "Vibrate on press");
-        // gates every press haptic in the app.
-        val feel=group("Feel")
-        toggleRow(feel,"Vibrate on press","A small buzz when buttons and tabs are tapped",Haptics.on(context)) {on->Haptics.set(context,on)}
-        (feel.getChildAt(feel.childCount-1) as? LinearLayout)?.addView(iconTile(context,R.drawable.ic_vibrate),0,LinearLayout.LayoutParams(dp(36),dp(36)).apply {rightMargin=dp(12)})
-        // 1.9: the accent picker. Nine swatches, five
-        // over four with the short row centered; the pick themes the whole app.
+        row(privacy,"App lock and privacy","","›",R.drawable.ic_lock) {host.openPage("App lock and privacy",PrivacyScreen(context))}
+        // One card: the accent swatches, then Vibrate underneath (no descriptions).
         val accentSection=group("Accent color")
-        accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(4)})
-        accentSection.addView(text(context,"Pick any. Buttons, badges and links follow it.",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
+        accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
+        toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
         val app=group("App")
         // private12 parity, settings rows verified against the release's own
         // targets (K0/Y4 handlers): "Activity" -> D1(true), "Needs you" ->
@@ -114,13 +106,13 @@ class SettingsScreen(context:Context):Screen(context) {
         // [GuideScreen]; "Connection and features" -> u5 [strings match
         // StatusScreen]; "Unsent attachments" -> T0 mode 4 (K0/Y4:215)
         // [StagedUploadsScreen]; "Outgoing messages" (K0/A3:61) [OutboxScreen].
-        row(app,"Needs you","Decisions and requests waiting on you","›",R.drawable.ic_check) {host.openPage("Needs you",DashboardScreen(context,false))}
-        row(app,"Activity","Recent activity across your rooms","›",R.drawable.ic_history) {host.openPage("Activity",DashboardScreen(context,true))}
-        row(app,"AI team","What your AIs are working on","›",R.drawable.ic_people) {host.openPage("AI team",TeamScreen(context))}
-        row(app,"AI guide","The guide your AIs follow","›",R.drawable.ic_book) {host.openPage("AI guide",GuideScreen(context))}
-        row(app,"Connection and features","Server connection, alerts and feature report","›",R.drawable.ic_info) {host.openPage("Connection and features",StatusScreen(context))}
-        row(app,"Outgoing messages","Queued sends still waiting to go out","›",R.drawable.ic_send) {host.openPage("Outgoing messages",OutboxScreen(context))}
-        row(app,"Unsent attachments","Staged uploads you can resume or remove","›",R.drawable.ic_upload) {host.openPage("Unsent attachments",StagedUploadsScreen(context))}
+        row(app,"Needs you","","›",R.drawable.ic_check) {host.openPage("Needs you",DashboardScreen(context,false))}
+        row(app,"Activity","","›",R.drawable.ic_history) {host.openPage("Activity",DashboardScreen(context,true))}
+        row(app,"AI team","","›",R.drawable.ic_people) {host.openPage("AI team",TeamScreen(context))}
+        row(app,"AI guide","","›",R.drawable.ic_book) {host.openPage("AI guide",GuideScreen(context))}
+        row(app,"Connection and features","","›",R.drawable.ic_info) {host.openPage("Connection and features",StatusScreen(context))}
+        row(app,"Outgoing messages","","›",R.drawable.ic_send) {host.openPage("Outgoing messages",OutboxScreen(context))}
+        row(app,"Unsent attachments","","›",R.drawable.ic_upload) {host.openPage("Unsent attachments",StagedUploadsScreen(context))}
         // Release rows "Add room" and "Archived rooms" have no reconstructed
         // flow and are intentionally not offered (tracked gaps, not wired).
         // 1.7 (bring the Settings list in line with the other
@@ -245,7 +237,7 @@ class SettingsScreen(context:Context):Screen(context) {
     private fun toggleRow(card:LinearLayout,title:String,subtitle:String,on:Boolean,onToggle:(Boolean)->Unit) {
         divide(card)
         val line=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;minimumHeight=dp(48);setPadding(0,dp(4),0,dp(4))}
-        val copy=column(context);copy.addView(text(context,title,15f,C.text,true));copy.addView(text(context,subtitle,12.5f,C.muted).apply {maxLines=2})
+        val copy=column(context);copy.addView(text(context,title,15f,C.text,true));if(subtitle.isNotEmpty()) copy.addView(text(context,subtitle,12.5f,C.muted).apply {maxLines=2})
         line.addView(copy,LinearLayout.LayoutParams(0,-2,1f).apply {rightMargin=dp(12)})
                 val sw=ToggleSwitch(context).apply {
             contentDescription=title

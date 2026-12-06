@@ -7,8 +7,6 @@
 package app.homeroom
 
 import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -62,39 +60,45 @@ class FeedbackScreen(context:Context):Screen(context) {
         set(v) {editRef?.setText(v)}
     init {
         val body=column(context)
-        body.setPadding(dp(16),dp(12),dp(16),dp(110))
+        body.setPadding(dp(16),dp(12),dp(16),navClearancePx(context))
         addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))
-        body.addView(text(context,"Tell us what is on your mind: a bug, an idea, or general feedback. Reports may become public issues on GitHub, so leave out personal details.",13f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(14)})
-        val card=sectionCard(context)
-        body.addView(card,LinearLayout.LayoutParams(-1,-2))
-        val edit=input(context,"What happened, or what would help?")
+        fun gap()=LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)}
+        // Same cards as BingeMote's Feedback page: message, what will be sent, GitHub issue, Private form (titles inside the card).
+        val messageCard=sectionCard(context)
+        body.addView(messageCard,LinearLayout.LayoutParams(-1,-2))
+        messageCard.addView(text(context,"Tell us what is on your mind: a bug, an idea, or general feedback. Reports may become public issues on GitHub, so leave out personal details.",13f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
+        val edit=input(context,"Your message")
         editRef=edit
-        edit.minLines=5
+        edit.minLines=4
         edit.gravity=Gravity.TOP
         edit.background=rounded(C.surfaceAlt,dp(12).toFloat())
         edit.setPadding(dp(12),dp(10),dp(12),dp(10))
         // TYPE_CLASS_TEXT | TYPE_TEXT_FLAG_MULTI_LINE | TYPE_TEXT_FLAG_CAP_SENTENCES
         edit.inputType=147457
-        // Hard cap so the preview, GitHub body, form field, Copy and the private room all carry exactly the typed text (nothing is cut silently).
+        // Hard cap so the preview, GitHub body, form field and the private room all carry exactly the typed text (nothing is cut silently).
         edit.filters=arrayOf(messageFilter())
-        card.addView(edit,LinearLayout.LayoutParams(-1,-2))
-        val preview=text(context,previewOf(""),13f,C.muted)
+        messageCard.addView(edit,LinearLayout.LayoutParams(-1,-2))
+        val previewCard=sectionCard(context,"What will be sent")
+        val preview=text(context,previewOf("").removePrefix(PREVIEW_HEADER),13f,C.muted)
+        previewCard.addView(preview,LinearLayout.LayoutParams(-1,-2))
+        body.addView(previewCard,gap())
         edit.addTextChangedListener(object:TextWatcher {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) {}
-            override fun afterTextChanged(s:Editable) {message=s.toString();preview.text=previewOf(message)}
+            override fun afterTextChanged(s:Editable) {message=s.toString();preview.text=previewOf(message).removePrefix(PREVIEW_HEADER)}
         })
-        val counter=text(context,"0 / "+MAX_MESSAGE+" characters",13f,C.muted)
-        edit.addTextChangedListener(object:TextWatcher {override fun beforeTextChanged(s:CharSequence?,a:Int,b:Int,c:Int) {};override fun onTextChanged(s:CharSequence?,a:Int,b:Int,c:Int) {};override fun afterTextChanged(s:Editable) {counter.text=s.length.toString()+" / "+MAX_MESSAGE+" characters"}})
-        card.addView(counter,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
-        card.addView(preview,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
-        body.addView(actionButton(context,"Open GitHub issue",true) {openGithubIssue()},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
-        body.addView(text(context,"Public and easiest to follow up.",13f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(4)})
-        body.addView(actionButton(context,"Open private form",true) {openForm()},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
-        body.addView(text(context,"No name needed. A reply email is optional.",13f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(4)})
-        body.addView(actionButton(context,"Copy message",false) {copyMessage()},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
+        val githubCard=sectionCard(context,"GitHub issue")
+        githubCard.addView(text(context,"Public and easiest to follow up.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
+        githubCard.addView(actionButton(context,"Open GitHub issue",true) {openGithubIssue()},LinearLayout.LayoutParams(-1,dp(48)))
+        body.addView(githubCard,gap())
+        val formCard=sectionCard(context,"Private form")
+        formCard.addView(text(context,"No name needed. A reply email is optional.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
+        formCard.addView(actionButton(context,"Open private form",true) {openForm()},LinearLayout.LayoutParams(-1,dp(48)))
+        body.addView(formCard,gap())
         if(host.api.hasFeature("owner_room_management")) {
-            body.addView(actionButton(context,"Send to private Feedback room",false) {send(edit)},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
+            val roomCard=sectionCard(context,"Private Feedback room")
+            roomCard.addView(actionButton(context,"Send to private Feedback room",true) {send(edit)},LinearLayout.LayoutParams(-1,dp(48)))
+            body.addView(roomCard,gap())
         }
     }
     /** The exact block shown in the preview; the server receives it minus the "What will be sent:" header. */
@@ -117,12 +121,6 @@ class FeedbackScreen(context:Context):Screen(context) {
     private fun openForm() {
         if(!guard())return
         openUrl(formUrl(message.trim(),phoneModel(),android.os.Build.VERSION.RELEASE,BuildConfig.VERSION_NAME))
-    }
-    private fun copyMessage() {
-        if(!guard())return
-        val cm=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Feedback",message.trim()))
-        snack(this,"Message copied.")
     }
     /** One id per report: the same text after an unconfirmed send keeps its id (a retry replays); new text or a confirmed send gets a fresh one. Kept in memory across a recreation. */
     // Policy: text edited after an unconfirmed send is a new report (new id). The failure message already tells the user to check the Feedback room first, since the server has no dedupe we can rely on.

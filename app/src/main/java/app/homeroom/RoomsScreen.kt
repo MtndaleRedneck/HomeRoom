@@ -34,7 +34,7 @@ class RoomsScreen(context: Context) : Screen(context) {
             adapter = this@RoomsScreen.adapter
             // Release list inset: the floating nav overlays the bottom 110dp.
             clipToPadding = false
-            setPadding(0, 0, 0, dp(110))
+            setPadding(0, 0, 0, navClearancePx(context))
         }
         refresh.addView(list)
         root.addView(refresh, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

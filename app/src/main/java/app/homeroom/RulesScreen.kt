@@ -30,7 +30,7 @@ class RulesScreen(context:Context):Screen(context) {
         root.addView(text(context,"What "+aiNames.joinToString(" and ").ifBlank { "your AIs" }+" work by",13f,C.muted).apply { setPadding(dp(16),0,dp(16),dp(12)) })
         root.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled=false;addView(chips) })
         val scroll=ScrollView(context);scroll.addView(cards);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-        cards.setPadding(dp(16),dp(8),dp(16),dp(110));cards.addView(note)
+        cards.setPadding(dp(16),dp(8),dp(16),navClearancePx(context));cards.addView(note)
         addView(root,LayoutParams(-1,-1))
     }
     override fun onShow() {
