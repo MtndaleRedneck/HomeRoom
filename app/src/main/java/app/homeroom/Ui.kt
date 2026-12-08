@@ -12,7 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-// RECONSTRUCTED Nov 23, 2026: not original source. The exact private12 release
+// RECONSTRUCTED: not original source. The exact private12 release
 // build themes every color (dark value, light value) and picks from the system
 // night-mode flag; the previously recovered fixed palette was from an older
 // milestone. Colors below are the exact release values; muted vs disabled is a
@@ -334,7 +334,7 @@ fun snack(host: View, msg: CharSequence) {
     com.google.android.material.snackbar.Snackbar.make(host, msg, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
 }
 
-// RECONSTRUCTED Nov 23, 2026: behavior recovered from the exact private12
+// RECONSTRUCTED: behavior recovered from the exact private12
 // release build (12/24h-aware time pattern; today -> time, yesterday ->
 // "Yesterday " + time, older -> "MMM d, time"; blank in/parse failure -> input).
 fun formatTime(iso: String?): String {
@@ -358,10 +358,10 @@ fun dayLabel(iso: String?, now: java.time.LocalDate = java.time.LocalDate.now())
         else -> d.format(java.time.format.DateTimeFormatter.ofPattern(if (d.year == now.year) "EEE, MMM d" else "EEE, MMM d, yyyy"))
     }
 }
-// RECONSTRUCTED Nov 23, 2026: not original source. Time formatting recovered
+// RECONSTRUCTED: not original source. Time formatting recovered
 // exactly from the exact private12 release build: 24h flag from
 // DateFormat.is24HourFormat (set by MainActivity), time pattern "H:mm"/"h:mm a".
-// Original-lineage names (actual source read Nov 11 10:40:19 EST): the 24h
+// Original-lineage names (actual source read): the 24h
 // flag is use24Hour and the pattern helper is the no-arg clockPattern().
 @Volatile var use24Hour = true
 
@@ -395,7 +395,7 @@ fun formatBubbleTime(iso: String?): String {
 }
 
 
-// RECONSTRUCTED Nov 23, 2026: error card with retry, recovered from the exact
+// RECONSTRUCTED: error card with retry, recovered from the exact
 // private12 release build (surface card, message in text color, "Retry" in the
 // info color, 48dp min touch height).
 fun errorCard(context: Context, message: String, onRetry: () -> Unit): LinearLayout {
@@ -406,7 +406,7 @@ fun errorCard(context: Context, message: String, onRetry: () -> Unit): LinearLay
     return card
 }
 
-// RECONSTRUCTED Nov 23, 2026: person color, recovered exactly from the exact
+// RECONSTRUCTED: person color, recovered exactly from the exact
 // private12 release build (ai_ actors hash into a six-color palette; named
 // special cases; everyone else muted).
 fun personColor(actor: String?, ownerId: String?): Int {
@@ -474,7 +474,12 @@ fun sectionCard(context: Context, title: String? = null): LinearLayout =
         // BingeMote's card: Card2 fading to Card (top to bottom), 20dp corners, 16dp padding, title inside the card.
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(20).toFloat() }
         setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(16))
-        if (title != null) addView(text(context, title, 16f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
+        if (title != null) {
+            // Section titles double as TalkBack headings (the tab pages have no top bar now).
+            val tv = text(context, title, 16f, C.text, true)
+            androidx.core.view.ViewCompat.setAccessibilityHeading(tv, true)
+            addView(tv, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
+        }
     }
 
 /** Bottom padding that lets a scrolling page end just above the floating nav: nav height + its 16dp margin + one 14dp card gap. */

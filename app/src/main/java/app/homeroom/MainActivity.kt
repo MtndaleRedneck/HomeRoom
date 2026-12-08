@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var headerMeta: LinearLayout
     private lateinit var headerSearch: View
     private var displayedRoom: Room? = null
-    // Explicit pause-block for the backdrop capture (I2 review Nov 24): the
+    // Explicit pause-block for the backdrop capture: the
     // cover/FLAG_SECURE predicate alone cannot block a capture enqueued after
     // onPause when neither holds, so backgrounding is its own blocked state.
     private var captureSuspended = false
@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         // current state is STARTED", debug-smoke acd48bf).
         appLock
 
-        // RECONSTRUCTED Nov 24 from the exact private12 decompile (K0 root):
+        // RECONSTRUCTED from the exact private12 decompile (K0 root):
         // a FrameLayout stacking the main column (header + content), the navFade
         // gradient (110dp, bottom, transparent -> 0xb3 -> opaque bg, release
         // colors 0x00/0xb3/0xff of the theme background), and the floating
@@ -84,6 +84,7 @@ class MainActivity : AppCompatActivity() {
         headerBack = iconButton(this, R.drawable.ic_arrow_back, C.text, "Back") { onBackPressedDispatcher.onBackPressed() }
         headerBack.background = rounded(0xff232328.toInt(), 10.67f * resources.displayMetrics.density)
         headerTitle = android.widget.TextView(this).apply {
+            androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
             textSize = 20f
             setPadding(0, 0, 0, 0)
             setTextColor(C.text)
@@ -214,7 +215,7 @@ class MainActivity : AppCompatActivity() {
         onRoomIntent(intent)
     }
 
-    // RECONSTRUCTED Nov 24 from the exact private12 decompile (MainActivity.J
+    // RECONSTRUCTED from the exact private12 decompile (MainActivity.J
     // ROOM_ID block + R): a notification tap carrying a room id consumes the
     // extra, requires enrollment, unwinds whatever is showing to the Chats
     // tab root (showTab clears the route stack - Back from the opened room
@@ -344,7 +345,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         // RECONSTRUCTION-ORIGINAL hardening (deliberate divergence from the
-        // release's same-origin auto-connect, I2 finding): while NOT enrolled,
+        // release's same-origin auto-connect, review finding): while NOT enrolled,
         // a remembered destination is not permission. A failed or cancelled
         // earlier attempt leaves session.serverUrl saved, so auto-connecting on
         // origin match would bypass consent. Every handoff in this state gets an
@@ -363,7 +364,7 @@ class MainActivity : AppCompatActivity() {
         (content.getChildAt(0) as? SetupScreen)?.acceptHandoff(handoff, auto = true)
     }
 
-    // RECONSTRUCTED Nov 23, 2026: connectivity surface recovered from the exact
+    // RECONSTRUCTED: connectivity surface recovered from the exact
     // private12 release build — the activity tracks the validated-network flag,
     // tells the visible screen, and signals a refresh when connectivity returns.
     var online: Boolean = true
@@ -389,7 +390,7 @@ class MainActivity : AppCompatActivity() {
         refreshOnline()
     }
 
-    // RECONSTRUCTED Nov 23, 2026: page back-stack recovered from the exact
+    // RECONSTRUCTED: page back-stack recovered from the exact
     // private12 release build (push current page state, swap content, show back,
     // hide nav, onShow; back pops and restores). Like the release, the saved
     // state also carries header-search visibility; the release's header-icon
@@ -403,14 +404,14 @@ class MainActivity : AppCompatActivity() {
         if (::navFade.isInitialized) navFade.visibility = visibility
     }
 
-    // Capture-under-lock transitions (I2, Nov 24): pause, privacy-flag and
+    // Capture-under-lock transitions: pause, privacy-flag and
     // lock-cover transitions drop retained backdrop state; unblocking paths
     // request a fresh capture.
     fun invalidateNavBackdrop() { if (::nav.isInitialized) nav.invalidateBackdrop() }
     fun refreshNavBackdrop() { if (::nav.isInitialized) nav.backdropChanged() }
 
     /** 1.9: the accent pick changed in Settings - recolor the bar and let the
-     *  visible screens repaint anything that baked the old accent in. */
+     * visible screens repaint anything that baked the old accent in. */
     fun onAccentChanged() {
         if (::nav.isInitialized) nav.refreshColors()
         tabScreens.values.forEach { it.onAccentChanged() }
@@ -420,13 +421,13 @@ class MainActivity : AppCompatActivity() {
     private val pageStack = java.util.ArrayDeque<PageState>()
     private var currentPage: Screen? = null
     // Retained transient dialog slot: screens register activity-level dialogs
-    // here so session reset (showSetup) can dismiss them (I2, Nov 24).
+    // here so session reset (showSetup) can dismiss them .
     internal var transientDialog: android.app.Dialog? = null
 
-    // Deferred actions that must not run beneath the app-lock cover (I2
-    // focused check, Nov 24): the cover blocks touches but not coroutines,
+    // Deferred actions that must not run beneath the app-lock cover (
+    // focused check,): the cover blocks touches but not coroutines,
     // so side-effecting work started from a page's onShow waits for a
-    // genuine unlock. Threading (ChatGPT finite review of ff66471): the
+    // genuine unlock. Threading: the
     // unlock callback arrives on the main executor and page onShow runs on
     // the main thread, but rather than relying on every caller, any
     // off-main call is marshalled to the main looper, so the cover check and
@@ -434,7 +435,7 @@ class MainActivity : AppCompatActivity() {
     private val afterUnlockActions = mutableListOf<() -> Unit>()
 
     fun runWhenUnlocked(action: () -> Unit) {
-        // Bound to the session generation at SUBMISSION (ChatGPT B4 finite
+        // Bound to the session generation at SUBMISSION (finite
         // review): the reset clears afterUnlockActions, but an off-main call
         // posted to the main looper has not entered the queue yet - without
         // this epoch check it could execute into the NEW session after a
@@ -485,7 +486,7 @@ class MainActivity : AppCompatActivity() {
         screen.onShow()
     }
 
-    // RECONSTRUCTED Nov 24: historical Nov 11 entry points (operator readback,
+    // RECONSTRUCTED: historical entry points (release evidence,
     // parsed as data), riding the restored release GlassNav overlay layout.
     // openWaiting rides the current page-stack navigation, which already
     // carries the same contract (pushed route, full-content screen, back
@@ -523,7 +524,7 @@ class MainActivity : AppCompatActivity() {
     private fun showSetup(message: String?) {
         pendingOpenRoomId = null
         displayedRoom = null
-        // Session reset drops retained stale-session actions (I2 focused
+        // Session reset drops retained stale-session actions (focused
         // check): a pending picker result, an open room-tools dialog or a
         // queued after-unlock action must not survive into the new session.
         pickImageCallback = null
@@ -534,7 +535,7 @@ class MainActivity : AppCompatActivity() {
         retained.feedbackClientId = null
         retained.feedbackSentText = null
         pendingShowMain = false
-        // Reset contract (I2 76e trace): entering Setup discards pushed pages
+        // Reset contract: entering Setup discards pushed pages
         // too - an unconsumed Back on SetupScreen falls to closePage(), which
         // must NOT re-show a pre-reset page (old room/page over a new or
         // absent session). Every page-carrying entry bumps the session
@@ -542,7 +543,7 @@ class MainActivity : AppCompatActivity() {
         // would reject anyway; discarding makes the contract structural.
         pageStack.clear()
         currentPage = null
-        // Nav-state reset (I2 be68ed6 Setup-Back trace): entering Setup from
+        // Nav-state reset: entering Setup from
         // a non-default tab (e.g. sign-out from Settings) otherwise retained
         // that tab, and an unconsumed Back on SetupScreen fell to the
         // tab-switch branch and replaced Setup with main UI over a reset
@@ -584,7 +585,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var pendingShowMain = false
 
     fun onEnrolled() {
-        // RECOVERED Nov 24, 2026 (operator Nov 15 readback, pre-checklist
+        // RECOVERED (release evidence, pre-checklist
         // signature): the release renewed features/session before showing main.
         scope.launch {
             try { api.renewOnOpen() }
@@ -598,7 +599,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun onSessionEnded(e: SessionEndedException) {
-        // Attributed invalidating teardown (I2): a stale response from before
+        // Attributed invalidating teardown: a stale response from before
         // sign-out/re-enroll must not tear down the NEW session, and the
         // teardown itself bumps the generation under stateLock so in-flight
         // old-generation responses can no longer restore the cookie.
@@ -651,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         openRoom(room)
     }
 
-    // RECONSTRUCTED Nov 24 from the exact private12 decompile: the release's
+    // RECONSTRUCTED: the release's
     // openRoom pushes the current route first (the same pushRoute openPage and
     // openWaiting use), so Back from a room returns to whatever was beneath it
     // (Waiting, a page, or the tab root). The earlier reconstruction cleared
@@ -734,14 +735,14 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         polling = false
-        // Dialog-window-over-cover (I2, Nov 24): an AlertDialog keeps its own
+        // Dialog-window-over-cover: an AlertDialog keeps its own
         // window above the lock overlay, so pause dismisses the registered
         // transient dialog before the cover goes up.
         transientDialog?.dismiss()
         transientDialog = null
         // Every other dialog of this app has its own window above the cover too: with the lock on, close them before the cover goes up.
         if (PrivacyPrefs.locked(this)) DialogRegistry.dismissAll()
-        // Capture-under-lock (I2, Nov 24): backgrounding drops the retained
+        // Capture-under-lock: backgrounding drops the retained
         // backdrop buffers; AppLock.onPause re-locks so the cover - and the
         // capture block - are up before the next resume. The callback review
         // found this call missing: authenticated stayed true across pauses.
@@ -758,7 +759,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // RECOVERED Nov 24, 2026 (operator Nov 15 readback): the release's
+        // RECOVERED (release evidence): the release's
         // onResume applied privacy, gated on the app lock, then resumed
         // content; resumeContent renewed features/session when enrolled.
         captureSuspended = false
@@ -768,10 +769,10 @@ class MainActivity : AppCompatActivity() {
         resumeContent()
     }
 
-    // Historical resumeContent (Nov 15 readback): poller, visible screen poll,
+    // Historical resumeContent: poller, visible screen poll,
     // enrolled renew. Its live-updates/server-bar helpers (startLiveUpdates/
     // updateServerBar) are NOT in this tree (still unrecovered).
-    // I2 review fix: also invoked from the app-lock unlock callback below -
+    // review fix: also invoked from the app-lock unlock callback below -
     // with the restored gate, a locked resume returns before starting the
     // poller/renew, and the previously no-op callback would have stalled them
     // until the next onResume.
@@ -794,7 +795,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // RECONSTRUCTED Nov 23, 2026: image picking for the profile avatar and
+    // RECONSTRUCTED: image picking for the profile avatar and
     // outbox draining. Standard activity-result picker; the release's exact
     // picker contract is not verified (registered gap).
     private var pickImageCallback: ((android.net.Uri?) -> Unit)? = null
@@ -815,7 +816,7 @@ class MainActivity : AppCompatActivity() {
         runCatching { pickImageLauncher.launch("*/*") }.onFailure { pickImageCallback = null; callback(null) }
     }
 
-    // RECONSTRUCTED Nov 23, 2026: save a text document (room export) via SAF.
+    // RECONSTRUCTED: save a text document (room export) via SAF.
     private var saveDocumentCallback: ((Boolean) -> Unit)? = null
     private var saveDocumentPayload: String? = null
     private val saveDocumentLauncher =

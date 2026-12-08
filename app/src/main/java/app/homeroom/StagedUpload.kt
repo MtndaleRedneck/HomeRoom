@@ -12,15 +12,15 @@ import org.json.JSONObject
  * upload complete, ready, and hash/size verified.
  *
  * NOTE: the server contract for upload create/complete itself is UNVERIFIED
- * against the owning server source (operator report pending). This pins only
+ * against the owning server source (release evidence report pending). This pins only
  * client-side identity preservation and gating, not server behavior.
  */
 internal object StagedUpload {
     data class Ids(val uploadClient:String,val completeClient:String,val postClient:String,val created:String)
 
     /** Identities for a composer: restored from the staged record when
-     *  resuming, minted fresh only when starting (or for records saved before
-     *  identities were persisted, which resumable() then rejects). */
+     * resuming, minted fresh only when starting (or for records saved before
+     * identities were persisted, which resumable() then rejects). */
     fun idsFor(record:JSONObject?,newId:()->String,now:()->String):Ids {
         fun pick(key:String)=record?.optString(key)?.takeIf {it.isNotEmpty()}
         return Ids(pick("upload_client") ?: newId(),
@@ -50,7 +50,7 @@ internal object StagedUpload {
             record.has("mime") && record.has("upload_client") && record.has("size")
 
     // Account/server binding is checked separately from the in-flight
-    // generation barrier (I2): a resumed composer belongs to a LATER
+    // generation barrier: a resumed composer belongs to a LATER
     // generation by definition, so generation can never gate resume - the
     // persisted binding does. Records predating binding fields stay on the
     // legacy path (hasBinding false) and are not blocked by this check.
@@ -62,67 +62,67 @@ internal object StagedUpload {
     }
 
     /** True only when a stored record carries everything a VERIFIED resume
-     *  needs: the full-file hash for the completion gate and the original
-     *  client identities for idempotent complete/post retries. */
+     * needs: the full-file hash for the completion gate and the original
+     * client identities for idempotent complete/post retries. */
     fun resumable(record:JSONObject):Boolean =
         record.has("upload") && record.has("size") && record.has("sha256") &&
             record.has("upload_client") && record.has("complete_client") &&
             record.has("post_client") && record.has("created")
 
     /** The completion gate BOTH the fresh and the resume path must pass
-     *  before Send is enabled: staged file unchanged, server state ready,
-     *  server-verified hash equals the recorded hash, sizes match.
-     *  Throws IllegalArgumentException with the reason on any mismatch. */
+     * before Send is enabled: staged file unchanged, server state ready,
+     * server-verified hash equals the recorded hash, sizes match.
+     * Throws IllegalArgumentException with the reason on any mismatch. */
     /** Persist the attempted payload with the staged record so a process
-     *  death cannot pair the ORIGINAL post identity with edited text: the
-     *  record carries the payload the first attempt used, and a recreated
-     *  composer restores and locks to it (release K0/T0: a retry sends
-     *  "the exact same message ID and body, never an edited copy"). */
+     * death cannot pair the ORIGINAL post identity with edited text: the
+     * record carries the payload the first attempt used, and a recreated
+     * composer restores and locks to it (release K0/T0: a retry sends
+     * "the exact same message ID and body, never an edited copy"). */
     fun recordAttempt(record:JSONObject,text:String):JSONObject = record.put("attempted_text",text)
 
     /** The persisted attempted payload, or null when the staged upload was
-     *  never sent (or predates this field). Empty string is a real payload
-     *  (message optional with an upload), so presence is keyed, not length. */
+     * never sent (or predates this field). Empty string is a real payload
+     * (message optional with an upload), so presence is keyed, not length. */
     fun attemptedText(record:JSONObject?):String? =
         if(record?.has("attempted_text")==true) record.getString("attempted_text") else null
 
     /** Reconciliation history: post identities rotated away after a 410, in
-     *  rotation order, each with its created timestamp and attempted payload. */
+     * rotation order, each with its created timestamp and attempted payload. */
     fun priorPosts(record:JSONObject?):org.json.JSONArray =
         record?.optJSONArray("prior_posts") ?: org.json.JSONArray()
 
     /** True when a prior rotated-away attempt may have been accepted with a
-     *  lost response. That uncertainty is durable too (I2): the composer must
-     *  keep local-only abandon and honest check-room messaging even though
-     *  the current identity is fresh and the payload editable. */
+     * lost response. That uncertainty is durable too: the composer must
+     * keep local-only abandon and honest check-room messaging even though
+     * the current identity is fresh and the payload editable. */
     fun hasUnresolvedPrior(record:JSONObject?):Boolean = priorPosts(record).length()>0
 
-    /** Durable no-remote-DELETE marker (I2): set when the server says the
-     *  upload is CONSUMED but the stored event linkage cannot positively tie
-     *  it to this composer's attempted post (missing event_id, nested
-     *  client_id null/mismatched, or event fetch failed). Cancellation must
-     *  stay local-only, and the marker survives process recreation. */
+    /** Durable no-remote-DELETE marker: set when the server says the
+     * upload is CONSUMED but the stored event linkage cannot positively tie
+     * it to this composer's attempted post (missing event_id, nested
+     * client_id null/mismatched, or event fetch failed). Cancellation must
+     * stay local-only, and the marker survives process recreation. */
     fun markUnresolvedCancellation(record:JSONObject?):JSONObject? = record?.put("unresolved_cancel",true)
     fun unresolvedCancellationMarked(record:JSONObject?):Boolean = record?.optBoolean("unresolved_cancel",false)==true
 
-    /** THE cancellation-safety predicate (I2: centralized so branch omissions
-     *  stop recurring). Remote DELETE is safe only when NONE of the
-     *  uncertainty markers hold: an unconfirmed attempted post, a rotated
-     *  prior identity, or a known-consumed upload without positive linkage. */
+    /** THE cancellation-safety predicate (: centralized so branch omissions
+     * stop recurring). Remote DELETE is safe only when NONE of the
+     * uncertainty markers hold: an unconfirmed attempted post, a rotated
+     * prior identity, or a known-consumed upload without positive linkage. */
     fun hasUnresolvedCancellation(record:JSONObject?):Boolean =
         unconfirmedAttempt(record) || hasUnresolvedPrior(record) || unresolvedCancellationMarked(record)
 
     /** Durable identity rotation for a 410 outgoing_expired
-     *  (outgoing15.validate: retry_new_id=false, requires_user_resend=true):
-     *  the explicit user resend is a NEW post with a new post identity, and
-     *  the transition is persisted so process death cannot restore the
-     *  expired identity. Upload identities are untouched - the upload itself
-     *  is unaffected. The attempted payload is cleared: the resend is
-     *  editable, and its first attempt snapshots anew. */
+     * (outgoing15.validate: retry_new_id=false, requires_user_resend=true):
+     * the explicit user resend is a NEW post with a new post identity, and
+     * the transition is persisted so process death cannot restore the
+     * expired identity. Upload identities are untouched - the upload itself
+     * is unaffected. The attempted payload is cleared: the resend is
+     * editable, and its first attempt snapshots anew. */
     fun rotateForResend(record:JSONObject?,newId:()->String,now:()->String):JSONObject? {
         if(record==null)return null
         // Preserve the outgoing identity + payload as reconciliation history
-        // (I2): a 410 rejects only THIS attempt - an earlier same-ID attempt
+        //: a 410 rejects only THIS attempt - an earlier same-ID attempt
         // may have been accepted with a lost response, and the recovery
         // lookup needs the ORIGINAL identity. Rotation must not erase it.
         val priors=record.optJSONArray("prior_posts") ?: org.json.JSONArray()
@@ -137,17 +137,17 @@ internal object StagedUpload {
     }
 
     /** True when the record carries an attempted-but-never-confirmed post:
-     *  the restored composer must come back in the ambiguous state
-     *  (check-room warning, retry-same-post, two-tap cancel), not a fresh
-     *  Send (I2: ambiguity itself must survive restart). A confirmed post
-     *  removes the record; an expired one clears attempted_text. */
+     * the restored composer must come back in the ambiguous state
+     * (check-room warning, retry-same-post, two-tap cancel), not a fresh
+     * Send (ambiguity itself must survive restart). A confirmed post
+     * removes the record; an expired one clears attempted_text. */
     fun unconfirmedAttempt(record:JSONObject?):Boolean = attemptedText(record)!=null
 
     /** The event client_id the server derives for a wrapper-path post:
-     *  outgoing15 namespaces to o15_+sha256(room\0client_id)[:48], then
-     *  files15.post namespaces that again to fu_+sha256(room\0<o15 id>)[:48]
-     *  (exact wrapper source, sections A/F). Used to tie a consumed upload's
-     *  event linkage to THIS composer's intended post before asserting sent. */
+     * outgoing15 namespaces to o15_+sha256(room\0client_id)[:48], then
+     * files15.post namespaces that again to fu_+sha256(room\0<o15 id>)[:48]
+     * (exact wrapper source, sections A/F). Used to tie a consumed upload's
+     * event linkage to THIS composer's intended post before asserting sent. */
     fun namespacedPostId(room:String,postClient:String):String {
         fun h(s:String)=java.security.MessageDigest.getInstance("SHA-256")
             .digest(s.toByteArray(Charsets.UTF_8)).joinToString("") {"%02x".format(it)}
@@ -156,11 +156,11 @@ internal object StagedUpload {
     }
 
     /** The text a composer post attempt must carry. After the first attempt
-     *  the payload is IMMUTABLE: a retry of an ambiguous send reuses the same
-     *  client identity, so it must also carry the exact same body - the
-     *  release's own copy (K0/T0) says a retry sends "the exact same message
-     *  ID and body, never an edited copy." The composer locks the input once
-     *  posting starts; this helper is the testable invariant behind that lock. */
+     * the payload is IMMUTABLE: a retry of an ambiguous send reuses the same
+     * client identity, so it must also carry the exact same body - the
+     * release's own copy (K0/T0) says a retry sends "the exact same message
+     * ID and body, never an edited copy." The composer locks the input once
+     * posting starts; this helper is the testable invariant behind that lock. */
     fun immutableText(attempted:String?,current:String):String = attempted ?: current
 
     fun requireComplete(recordHash:String,total:Long,actualFileHash:String,state:String,verified:String?,size:Long) {
@@ -173,14 +173,14 @@ internal object StagedUpload {
 
 /**
  * Pure staged-upload store operations (JVM-testable; Session wraps them with
- * SharedPreferences). I2 design constraints implemented here:
+ * SharedPreferences). design constraints implemented here:
  * - records are keyed by the client-minted local_id (historical scheme);
  * - legacy upload-keyed records get a STABLE content-derived identity that
- *   survives delete/reorder (never index-derived); distinct records never merge;
+ * survives delete/reorder (never index-derived); distinct records never merge;
  * - a malformed store blocks EVERY write, including single-record removal, so
- *   existing records are never silently overwritten;
+ * existing records are never silently overwritten;
  * - normalization is in-memory only until an explicit save/remove rewrites the
- *   whole array after a successful full parse, carrying ALL records.
+ * whole array after a successful full parse, carrying ALL records.
  */
 internal object StagedStore {
     class Malformed: Exception("staged_uploads malformed")
@@ -206,7 +206,7 @@ internal object StagedStore {
     // existing local_id disambiguate by content hash (deterministic across
     // delete/reorder). Content-identical duplicates collapse to one identity -
     // no information loss. Quarantined records are kept verbatim and marked.
-    // Order-independent identity assignment (I2): when one base id is claimed
+    // Order-independent identity assignment: when one base id is claimed
     // by multiple DISTINCT contents - a legacy upload id duplicating an
     // existing local_id, or two different legacy records sharing an upload id -
     // EVERY claimant is suffixed with its content hash. Encounter order never

@@ -12,9 +12,9 @@ internal class SetupChecklist(savedConnection:Boolean=false) {
     var submitted=false;private set
     var accepted=savedConnection;private set
     var ready=false;private set
-    // Actual original source (read Nov 15 12:33:36 EST): set when the saved
+    //set when the saved
     // sign-in is rejected (SessionEndedException, or 401 after acceptance);
-    // the final guard patch (Nov 15 12:34:15 EST) blocks re-enroll/reads.
+    // the final guard patch blocks re-enroll/reads.
     var ended=false;private set
     fun freshLink() {if(!busy && !accepted) {submitted=false;SetupStep.entries.filter {it!=SetupStep.NOTIFICATIONS}.forEach {checks[it]=SetupCheck()}}}
     private fun set(step:SetupStep,state:String,detail:String="",next:String="") {checks[step]=SetupCheck(state,detail,next)}
@@ -54,11 +54,11 @@ internal class SetupChecklist(savedConnection:Boolean=false) {
             if(api!=null && api.status in 100..599)set(SetupStep.SERVER,"Passed","The server answered; the request did not complete.")
             if(e is SessionEndedException || api?.status==401 && accepted) {
                 // Original ordering: the ended check runs BEFORE the rooms-
-                // failure branch (Nov 15 source); ended also marks ROOMS waiting.
+                // failure branch; ended also marks ROOMS waiting.
                 ended=true
                 set(SetupStep.SIGN_IN,"Needs attention","This saved sign-in is no longer accepted.","Get a fresh connection link.")
                 set(SetupStep.ROOMS,"Waiting")
-                // fp66c/Gemini: a 401 from the enroll request itself arrives as a
+                // a 401 from the enroll request itself arrives as a
                 // plain SessionEndedException (not ApiException), so the status
                 // branch above never ran and SERVER would sit on "Checking"
                 // forever. Throw sites are ambiguous - mostly HTTP 401 responses

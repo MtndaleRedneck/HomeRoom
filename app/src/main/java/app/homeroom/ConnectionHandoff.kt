@@ -6,7 +6,7 @@ import java.net.URI
 internal data class ConnectionHandoff(val origin:String,val code:String) {
     val link get()=origin+"/homeroom/connect#token="+android.net.Uri.encode(code)
     companion object {
-        // RECONSTRUCTED from release MainActivity.K(Intent): the entry check is
+        // RECONSTRUCTED: the entry check is
         // separate from validation so a malformed connect link can be told
         // apart from an unrelated VIEW intent (release: "That connection link
         // isn't valid.").

@@ -30,12 +30,12 @@ class ApiException(val status: Int, val code: String, val retryAfter: Int = 0) :
  */
 class ApiClient(
     private val session: Session,
-    // TESTABILITY SEAM (Nov 24, 2026): default-noop OkHttpClient.Builder
+    // TESTABILITY SEAM: default-noop OkHttpClient.Builder
     // customizer so JVM unit tests can point TLS/timeouts at a MockWebServer.
     // The production path passes nothing; no TLS relaxation is added here.
     private val clientConfig: (OkHttpClient.Builder) -> Unit = {},
 ) {
-    // RECONSTRUCTED Nov 23, 2026: request-health surface for the status screen.
+    // RECONSTRUCTED: request-health surface for the status screen.
     var reachable: Boolean = true
         private set
     var lastSuccessfulRefresh: String? = null
@@ -55,7 +55,7 @@ class ApiClient(
     // any legitimate avatar.
     private val AVATAR_MAX_BYTES = 8 * 1024 * 1024
 
-    // ONE jarless client for every app request (I2 4ff0522 coherent
+    // ONE jarless client for every app request (coherent
     // boundary): requests carry Cookie/CSRF explicitly from an immutable
     // Session.OpAuth snapshot captured at operation entry, and response
     // cookies are accepted explicitly, attributed to the operation's
@@ -81,7 +81,7 @@ class ApiClient(
 
     internal fun isEnrolledOrigin(url: HttpUrl): Boolean = isEnrolledOrigin(url, session.serverUrl)
 
-    // OUTBOUND credential scope (I2 01d1f60 finding): the operation's own
+    // OUTBOUND credential scope: the operation's own
     // destination decides whether credentials may be attached - never a
     // foreign absolute URL. Scheme + host + port must all match.
     internal fun isEnrolledOrigin(url: HttpUrl, serverUrl: String?): Boolean {
@@ -116,7 +116,7 @@ class ApiClient(
             val parsed = Cookie.parse(url, h) ?: continue
             if (parsed.name == COOKIE_NAME) {
                 capture?.add(parsed)
-                // Rotation ordering (ChatGPT A2): reject when a renew is in
+                // Rotation ordering: reject when a renew is in
                 // flight OR a rotation completed since this request was
                 // dispatched - a delayed pre-rotation response must not
                 // overwrite the rotated cookie after the in-flight window.
@@ -140,7 +140,7 @@ class ApiClient(
         (auth.serverUrl ?: throw ApiException(0, "no_server")).trimEnd('/') + API_PREFIX
 
     // Every app request is built ENTIRELY from the immutable OpAuth
-    // snapshot captured at operation entry (I2 4ff0522 coherent boundary):
+    // snapshot captured at operation entry :
     // URL, Cookie and CSRF never come from live session state at dispatch
     // time, so a clear+re-enroll on any thread can only affect NEW
     // operations, never rebind an in-flight body.
@@ -206,7 +206,7 @@ class ApiClient(
 
     suspend fun bootstrap(): JSONObject = bootMutex.withLock {
         withContext(Dispatchers.IO) {
-            // Operation identity captured BEFORE the network (I2 recheck): a
+            // Operation identity captured BEFORE the network: a
             // sign-out completing mid-bootstrap must not let the dead
             // session's response write its fields into the new one. The
             // session-establishing GET is built from the immutable snapshot.
@@ -250,13 +250,13 @@ class ApiClient(
 
     suspend fun request(route: String, method: String = "GET", body: JSONObject? = null): JSONObject {
         // Initiating identity at ACTUAL request entry, before any dispatcher
-        // handoff or wait (I2 timing qualification): work that was queued
+        // handoff or wait: work that was queued
         // before this call cannot capture a newer session than the caller
         // that initiated this operation intended.
         return requestFor(session.authSnapshot(), route, method, body)
     }
 
-    // Caller-bound request (I2 composer identity boundary): the CALLER's
+    // Caller-bound request: the CALLER's
     // initiating identity is threaded to actual dispatch - credentials are
     // adopted only while the session still matches that identity, so a
     // re-enroll mid-flow can never carry the caller's old operation (IDs,
@@ -267,21 +267,21 @@ class ApiClient(
         // Request-entry exclusion (binary parity, J0.p): the session's
         // renewal mutex is held across bootstrap, credential read and
         // dispatch, so a request can neither race an in-flight rotation nor
-        // complete a pre-renew bootstrap behind it (I2 07d27a8: a bootstrap
+        // complete a pre-renew bootstrap behind it (: a bootstrap
         // outside the mutex could land older SAME-generation CSRF/session
         // after the renew commit). JSON routes already serialize this way in
         // the historical build; streaming/upload paths stay outside and are
         // covered by the in-flight commit gate instead.
         return session.renewal.mutex.withLock {
         withContext(Dispatchers.IO) {
-            // Operation identity captured at ENTRY (I2 final, operation
+            // Operation identity captured at ENTRY (final, operation
             // rebinding): if clear+re-enroll completes while the first attempt
             // is in flight, the recovery path must NOT bootstrap the new
             // session and resend the original body with new credentials to a
             // new destination - stale work is rejected, never rebound. This is
             // ApiException("stale_operation"), NOT SessionEndedException: the
             // NEW session is healthy and must not be torn down.
-            // Identity captured BEFORE any fallible/suspending wait (I2
+            // Identity captured BEFORE any fallible/suspending wait (
             // final entry trace): a clear+re-enroll completing during the
             // bootstrap wait must not let this operation's body acquire a
             // new session or destination.
@@ -308,7 +308,7 @@ class ApiClient(
                         if (b.status == 401) throw SessionEndedException(b.code, entryGen); throw b
                     }
                     // The retry carries an IMMUTABLE snapshot read atomically
-                    // with the identity check (I2 final): it can only go to
+                    // with the identity check: it can only go to
                     // the ORIGINAL destination with credentials valid for the
                     // operation's generation (authIfUnchanged refreshes the
                     // snapshot after the recovery bootstrap).
@@ -338,9 +338,9 @@ class ApiClient(
         }
     }
 
-    // RECONSTRUCTED Nov 23, 2026: the release renews the owner session when the
+    // RECONSTRUCTED: the release renews the owner session when the
     // app opens (session_renew evidence from the exact release build).
-    // RECONSTRUCTED Nov 23, 2026: more exact release routes (K0/J0, E0):
+    // RECONSTRUCTED: more exact release routes (K0/J0, E0):
     // GET /owner/profile -> {display_name, avatar?}; join codes, AI avatar/unlink,
     // chunk PUT, search, files page, held updates, push register.
     suspend fun ownerProfile(): Pair<String, AiAvatar?> {
@@ -368,7 +368,7 @@ class ApiClient(
     // X-Chunk-SHA256 and X-CSRF-Token.
     suspend fun uploadChunk(uploadId: String, offset: Long, chunk: ByteArray, sha256Hex: String, initiating: Session.OpAuth? = null): JSONObject =
         withContext(Dispatchers.IO) {
-            // Caller-bound when initiating is supplied (I2 composer identity):
+            // Caller-bound when initiating is supplied :
             // the chunk bytes only ever travel under credentials still valid
             // for the operation that staged them.
             val (authOrNull, dispatchEpoch) = session.dispatchSnapshot(initiating)
@@ -494,7 +494,7 @@ class ApiClient(
             .put("device_label", deviceLabel)
             .put("app_version", appVersion))
 
-    // RECONSTRUCTED Nov 23, 2026: exact release routes (K0/J0):
+    // RECONSTRUCTED: exact release routes (K0/J0):
     // GET /owner/docs/ai-guide, GET /owner/rooms/<id>/export?format=json&after=&limit=200(&before_seq=).
     suspend fun ownerAiGuide(): JSONObject = request("/owner/docs/ai-guide")
 
@@ -502,7 +502,7 @@ class ApiClient(
         request("/owner/rooms/" + enc(room) + "/export?format=json&after=" + after + "&limit=200" +
             (beforeSeq?.let { "&before_seq=" + it } ?: ""))
 
-    // RECONSTRUCTED Nov 23, 2026: owner-tools endpoints recovered from the exact
+    // RECONSTRUCTED: owner-tools endpoints recovered from the exact
     // private12 release build (paths, cursor params and bodies).
     suspend fun activity(cursor: String?): JSONObject =
         request("/owner/activity?limit=50" + (cursor?.let { "&before=" + enc(it) } ?: ""))
@@ -592,7 +592,7 @@ class ApiClient(
     // caller claimed).
     suspend fun eventDirect(id: String): JSONObject {
         // Initiating identity captured at ACTUAL entry, BEFORE the renewMutex
-        // wait (I2 timing qualification, same boundary as request()): the wait
+        // wait): the wait
         // only serializes against an in-flight rotation; credentials refresh
         // solely within the SAME generation/destination, never a rebind.
         val initiating = session.authSnapshot()
@@ -616,8 +616,8 @@ class ApiClient(
             .put("thread_key", threadKey)
             .put("event_ids", JSONArray(eventIds)))
 
-    // RECOVERED Nov 24, 2026 from the exact Nov 15 application source (operator
-    // readback, historical-app-feature-lifecycle-42d75768): the release's
+    // RECOVERED from the exact application source (release evidence
+    // release evidence, historical app feature lifecycle): the release's
     // foreground feature/session worker, called on enrollment and on resume.
     // 1s foreground debounce; bootstraps when needed (401 -> session ended);
     // GET /owner/instance replaces the feature map (a non-401 error leaves it
@@ -625,14 +625,14 @@ class ApiClient(
     // /owner/session/renew commits the rotated cookie+CSRF under the session
     // generation guard before later requests run ("requests wait until fresh
     // credentials are committed").
-    // RESTORED Nov 24, 2026 (binary parity, K0/J0.java): the historical
+    // RESTORED (binary parity, K0/J0.java): the historical
     // build's request entry acquires one mutex (`public static final d3.d
     // J0.p`, J0.java:609) and the renew worker holds it across the rotation,
     // so requests serialize against an in-flight renew and adopt the renewed
     // credentials. Coordination state is SESSION-scoped (Session.renewal):
     // the binary's fields sit on J0, and production effectively has one J0
     // per session; process-wide statics would suppress unrelated sessions
-    // (I2 07d27a8 review). The binary's `if (!this.k)` commit gate is ported
+    // . The binary's `if (!this.k)` commit gate is ported
     // at acceptResponseCookies: response Set-Cookie commits drop while a
     // renew is in flight, and the renew's own cookie lands via an explicit
     // captured commit (mirroring s0's explicit session-store call).
@@ -644,7 +644,7 @@ class ApiClient(
     // due; this tree renews only from renewOnOpen call sites, so requests
     // wait (via the mutex) but never trigger.
     suspend fun renewOnOpen() {
-        // Initiating identity before the renewMutex wait (I2 timing
+        // Initiating identity before the renewMutex wait (timing
         // qualification): a pass queued behind another renew must not bind
         // to a session newer than the one its caller acted on.
         val initiating = session.authSnapshot()
@@ -655,10 +655,10 @@ class ApiClient(
         val now = System.nanoTime() / 1_000_000L
         if (session.renewal.lastForegroundRenew != 0L && now - session.renewal.lastForegroundRenew < 1000L) return@withLock
         session.renewal.lastForegroundRenew = now
-        // Operation identity captured BEFORE any network (I2 recheck of
+        // Operation identity captured BEFORE any network (recheck of
         // 93a5b8b): capturing after the response would accept a pre-sign-out
         // response under the NEW generation.
-        // Identity captured BEFORE the bootstrap wait (I2 final entry
+        // Identity captured BEFORE the bootstrap wait (final entry
         // trace); fresh credentials are adopted only for the SAME identity,
         // and the bootstrap 401 is attributed to it.
         val entryGen = initiating.generation
@@ -701,7 +701,7 @@ class ApiClient(
                     session.replaceCredentials(session.cookie, freshCsrf)
                     csrf = freshCsrf
                     sessionData = data
-                    // Rotation ordering (ChatGPT A2): the epoch bumps WITH
+                    // Rotation ordering: the epoch bumps WITH
                     // the commit, so late pre-rotation responses are rejected
                     // by their dispatch-time epoch even after the in-flight
                     // window closes.
@@ -715,12 +715,12 @@ class ApiClient(
         }
     }
 
-    // RECONSTRUCTED Nov 23, 2026: verified download. Streams through the app's own
+    // RECONSTRUCTED: verified download. Streams through the app's own
     // client, checks byte size, then SHA-256 when a digest was published. A failed
     // integrity check deletes the partial file; the cookie never leaves the app.
     suspend fun verifiedDownload(path: String, local: java.io.File, size: Long, digest: String?, onProgress: (Long, Long) -> Unit): Boolean =
         withContext(Dispatchers.IO) {
-            // Same operation prelude as every other route (I2 entry trace):
+            // Same operation prelude as every other route :
             // identity captured before any wait, bootstrap when no session
             // data exists (the recovered V15 vector enqueues bootstrap first),
             // then re-derive from authIfUnchanged so a mid-wait re-enroll is
@@ -728,7 +728,7 @@ class ApiClient(
             val initiating = session.authSnapshot()
             val entryGen = initiating.generation
             val entryUrl = initiating.serverUrl
-            // Bootstrap under the renewal mutex (I2 b48512e finite): an
+            // Bootstrap under the renewal mutex: an
             // unlocked bootstrap's raw()/generation-only writes could overlap
             // an in-flight renew's commit window. requestFor/renewOnOpen
             // already bootstrap under the same lock. enroll and the
@@ -776,7 +776,7 @@ class ApiClient(
             }
         }
 
-    // Original-lineage 3-arg shape (grounded by the Nov 15 SetupChecklist
+    // Original-lineage 3-arg shape (grounded by the SetupChecklist
     // source usage and the SetupHttpTest call sites): the accepted callback
     // fires once the server has accepted the enrollment, BEFORE the bootstrap
     // verification completes, so setup can show sign-in checking in between.
@@ -798,7 +798,7 @@ class ApiClient(
     // server_time and global_pending_rules_count.
     suspend fun roomsEnvelope(): JSONObject = request("/owner/rooms")
 
-    // RECONSTRUCTED Nov 23, 2026: typed roster (GET /owner/rooms); envelope keys
+    // RECONSTRUCTED: typed roster (GET /owner/rooms); envelope keys
     // recovered from the exact private12 release build.
     suspend fun roomRoster(): RoomRoster = RoomRoster.from(request("/owner/rooms"))
 
@@ -862,7 +862,7 @@ class ApiClient(
             }
         }
 
-    // RECONSTRUCTED Nov 23, 2026: exact release routes (fresh decompile
+    // RECONSTRUCTED: exact release routes (fresh decompile
     // K0/J0.o and K0/J0.L from APK sha256 f6b7e589...):
     // POST /owner/rules {room_id (JSON null for global), text, client_id, plus
     // scope=all_rooms|room only when the global_owner_rules capability is
@@ -907,7 +907,7 @@ class ApiClient(
             .put("until", JSONObject.NULL))
 
     // Receipt hints never bootstrap or renew a session (actual original
-    // source, patch read Nov 11 10:51:34 EST; adapted to the current OpAuth
+    // source, patch read ; adapted to the current OpAuth
     // boundary: identity snapshot captured at entry, 401 -> session ended).
     suspend fun testReceiptDirect(test: String, stage: String, client: String): JSONObject = withContext(Dispatchers.IO) {
         val auth = session.authSnapshot()
@@ -923,7 +923,7 @@ class ApiClient(
 
     suspend fun aiKeys(): List<AiKey> = request("/owner/ai-keys").requiredArray("keys").objects().map {AiKey.from(it)}
 
-    // RECONSTRUCTED Nov 23, 2026: not original source. Behavior recovered from
+    // RECONSTRUCTED: not original source. Behavior recovered from
     // the exact private12 release build (APK sha256
     // f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
     // Requires fresh review and tests before any release or equivalence claim.

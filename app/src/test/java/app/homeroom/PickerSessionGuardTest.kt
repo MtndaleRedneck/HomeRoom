@@ -8,7 +8,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// Focused regression for the ChatGPT finite-review finding on 24c1422: a
+// Focused regression for the finite-review finding: a
 // system-picker result launched from one session must never reach an
 // AttachmentComposer under a changed session. Pins the extracted gate
 // (RoomScreen.shouldDeliverPick) against the Session generation/destination
@@ -72,7 +72,7 @@ class PickerSessionGuardTest {
         assertFalse(RoomScreen.shouldDeliverPick(null, s, launch, featureOn = true))
     }
 
-    // Room-tools menu dispatch gate (I2 focused check): a retained dialog's
+    // Room-tools menu dispatch gate: a retained dialog's
     // entries must re-prove session identity and the feature flag.
     @Test
     fun menuEntryDispatchesForUnchangedSessionWithFeature() {

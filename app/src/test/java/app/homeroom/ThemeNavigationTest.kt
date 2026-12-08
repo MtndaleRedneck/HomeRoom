@@ -8,7 +8,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// Cold-start tab contract (review MUST, Nov 25):
+// Cold-start tab contract (review MUST,):
 // MainActivity.showMain drives tab selection through the GlassNav
 // selectedItemId setter, so the setter must fire the choose callback (which
 // runs showTab) even when the assigned value equals the initial default -

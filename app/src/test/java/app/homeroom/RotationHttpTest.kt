@@ -23,7 +23,7 @@ class RotationHttpTest {
         server.start()
         val trust=HandshakeCertificates.Builder().addTrustedCertificate(cert.certificate).build()
         val app=org.robolectric.RuntimeEnvironment.getApplication()
-        Session.resetRenewalStateForTests(app)  // renewal state is store-scoped; isolate each test
+        Session.resetRenewalStateForTests(app) // renewal state is store-scoped; isolate each test
         val session=Session(app);session.clear()
         session.serverUrl=server.url("/").toString().trimEnd('/');session.cookie="old-secret";session.csrf="old-csrf";session.sessionId="same-session"
         val client={ApiClient(session) {it.sslSocketFactory(trust.sslSocketFactory(),trust.trustManager).readTimeout(2,TimeUnit.SECONDS)}}
@@ -75,7 +75,7 @@ class RotationHttpTest {
         val api=client()
         server.enqueue(bootstrap())
         api.bootstrap()
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // drain the prewarm arrival
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // drain the prewarm arrival
         server.enqueue(MockResponse().setBody("""{"features":{"session_renew":true}}"""))
         server.enqueue(MockResponse().setBody("""{"csrf":"renewed-csrf"}""").setBodyDelay(500,TimeUnit.MILLISECONDS).addHeader("Set-Cookie","__Host-homeroom=renewed-secret; Path=/; Secure; HttpOnly"))
         server.enqueue(MockResponse().setBody("""{"entries":[]}"""))
@@ -88,14 +88,14 @@ class RotationHttpTest {
         assertEquals("/homeroom/v1/owner/activity?limit=50",request.path)
         assertTrue(request.getHeader("Cookie")!!.contains("renewed-secret"))
     }
-    // Late pre-rotation response (ChatGPT A2 closure ordering): the request
+    // Late pre-rotation response: the request
     // is dispatched BEFORE the renew but its response is held until AFTER
     // the rotation commits and the in-flight window closes. The poison
     // Set-Cookie must still be rejected - the dispatch-time rotation epoch
     // no longer matches. Fails against the in-flight-flag-only gate.
     @Test fun latePreRotationResponseCookieRejected()=fixture {server,session,client,_ ->
         val api=client()
-        // Deterministic ordering (I2 b48512e): the poison response's HEADERS
+        // Deterministic ordering: the poison response's HEADERS
         // are held behind a latch released only after the renew has
         // committed AND cleared the in-flight marker, so the in-flight gate
         // cannot do the drop - only the dispatch-epoch fence can. A pure
@@ -118,23 +118,23 @@ class RotationHttpTest {
             }
         }
         api.bootstrap()
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // drain the prewarm arrival
-        val slow=async(Dispatchers.IO) {api.uploadChunk("u",0,byteArrayOf(1),"x")}  // dispatchEpoch captured pre-renew
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // upload dispatched
-        api.renewOnOpen()  // commits renewed-secret, bumps the epoch, clears in-flight
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // drain the prewarm arrival
+        val slow=async(Dispatchers.IO) {api.uploadChunk("u",0,byteArrayOf(1),"x")} // dispatchEpoch captured pre-renew
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // upload dispatched
+        api.renewOnOpen() // commits renewed-secret, bumps the epoch, clears in-flight
         assertEquals("renewed-secret",session.cookie)
-        poisonGate.countDown()  // NOW the late pre-rotation response arrives
+        poisonGate.countDown() // NOW the late pre-rotation response arrives
         slow.await()
         assertEquals("renewed-secret",session.cookie)
         assertEquals("renewed-csrf",session.csrf)
     }
 
-    // I2 b48512e finite: verifiedDownload bootstrapped WITHOUT the renewal
+    // finite: verifiedDownload bootstrapped WITHOUT the renewal
     // mutex, so its raw()/generation-only writes could overlap an in-flight
     // renew's commit. The bootstrap is now taken under the lock; while the
     // renew is gated server-side, apiB must issue NO request. Without the
     // lock the bootstrap dispatch makes requestCount 4 during the window.
-    // I2 b48512e finite: verifiedDownload's bootstrap ran UNLOCKED, so its
+    // finite: verifiedDownload's bootstrap ran UNLOCKED, so its
     // raw()/generation-only writes could overlap an in-flight renew's commit
     // window. Bootstrap now runs under the renewal mutex (same as
     // requestFor/renewOnOpen), so a concurrent verifiedDownload must wait for
@@ -144,7 +144,7 @@ class RotationHttpTest {
     // Discriminates: without the mutex the bootstrap dispatches immediately
     // and the mid-window count is 4, not 3 (mutation-observed: the unlocked
     // bootstrap consumed a queued response mid-window and the test went red).
-    // I2 893ea8b QUALIFICATION: this is timing-based support (600ms body
+    // QUALIFICATION: this is timing-based support (600ms body
     // delay, 300ms assertion point, inFlight asserted mid-window), not a
     // barrier proof like latePreRotationResponseCookieRejected.
     @Test fun verifiedDownloadBootstrapWaitsForRenewCommit()=fixture {server,session,client,_ ->
@@ -153,24 +153,24 @@ class RotationHttpTest {
         server.enqueue(bootstrap())
         server.enqueue(MockResponse().setBody("""{"features":{"session_renew":true}}"""))
         server.enqueue(MockResponse().setBody("""{"csrf":"renewed-csrf"}""").setBodyDelay(600,TimeUnit.MILLISECONDS).addHeader("Set-Cookie","__Host-homeroom=renewed-secret; Path=/; Secure; HttpOnly"))
-        server.enqueue(bootstrap())  // apiB's OWN bootstrap (sessionData is a per-ApiClient cache; only the mutex is shared)
+        server.enqueue(bootstrap()) // apiB's OWN bootstrap (sessionData is a per-ApiClient cache; only the mutex is shared)
         server.enqueue(MockResponse().setBody("file-bytes"))
         val renew=async(Dispatchers.IO) {apiA.renewOnOpen()}
-        withContext(Dispatchers.IO) {repeat(3) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}}  // apiA bootstrap, instance, renew POST
+        withContext(Dispatchers.IO) {repeat(3) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}} // apiA bootstrap, instance, renew POST
         val tmp=java.io.File.createTempFile("dl-",".bin")
         val dl=async(Dispatchers.IO) {apiB.verifiedDownload("/owner/files/f",tmp,10,"sha256:13015a3cf02c05dafbefab3b331350db348e70e86f4e43e73f325473957f0a5c",{_,_->})}
-        delay(300)  // renew headers consumed; body (and commit) still delayed
-        assertTrue("renew must be active in the assertion window (I2 893ea8b: 300/600 timing alone could pass vacuously)",session.renewal.inFlight)
+        delay(300) // renew headers consumed; body (and commit) still delayed
+        assertTrue("renew must be active in the assertion window (300/600 timing alone could pass vacuously)",session.renewal.inFlight)
         assertEquals("no verifiedDownload request may leave before the renew commit",3,server.requestCount)
         renew.await()
         assertTrue(dl.await())
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // apiB bootstrap, post-commit
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // apiB bootstrap, post-commit
         val fileReq=withContext(Dispatchers.IO) {server.takeRequest(3,TimeUnit.SECONDS)}!!
         assertEquals("/homeroom/v1/owner/files/f",fileReq.path)
         tmp.delete()
     }
 
-    // I2 be68ed6 finite: the app constructs SEPARATE Session wrappers over
+    // finite: the app constructs SEPARATE Session wrappers over
     // the same prefs (MainActivity, messaging service, notification worker),
     // so coordination must hold across wrappers, not just ApiClients. This
     // fails with per-wrapper renewal state: wrapper B's eventDirect takes a
@@ -182,9 +182,9 @@ class RotationHttpTest {
         server.enqueue(MockResponse().setBody("""{"features":{"session_renew":true}}"""))
         server.enqueue(MockResponse().setBody("""{"csrf":"renewed-csrf"}""").setBodyDelay(250,TimeUnit.MILLISECONDS).addHeader("Set-Cookie","__Host-homeroom=renewed-secret; Path=/; Secure; HttpOnly"))
         server.enqueue(MockResponse().setBody("""{"event":{"event_id":"e"}}"""))
-        val foreground=async(Dispatchers.IO) {client().renewOnOpen()}  // wrapper A renews
+        val foreground=async(Dispatchers.IO) {client().renewOnOpen()} // wrapper A renews
         withContext(Dispatchers.IO) {repeat(3) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}}
-        val background=async(Dispatchers.IO) {apiB.eventDirect("e")}  // wrapper B fetches
+        val background=async(Dispatchers.IO) {apiB.eventDirect("e")} // wrapper B fetches
         foreground.await();background.await()
         val request=withContext(Dispatchers.IO) {server.takeRequest(3,TimeUnit.SECONDS)}!!
         assertEquals("/homeroom/v1/owner/events/e",request.path)
@@ -204,9 +204,9 @@ class RotationHttpTest {
         val api=client()
         server.enqueue(bootstrap())
         api.bootstrap()
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // drain the prewarm arrival
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // drain the prewarm arrival
         // Streaming requests now capture auth+epoch under the renewal mutex
-        // (I2 be68ed6), so a mid-renew DISPATCH is impossible; the in-flight
+        // , so a mid-renew DISPATCH is impossible; the in-flight
         // gate's remaining job is responses to requests dispatched BEFORE
         // the renew acquired the mutex. The upload goes first; its poisoned
         // Set-Cookie headers arrive mid-renew (300ms into a 600ms renew
@@ -217,11 +217,11 @@ class RotationHttpTest {
         server.enqueue(MockResponse().setBody("""{"features":{"session_renew":true}}"""))
         server.enqueue(MockResponse().setBody("""{"csrf":"renewed-csrf"}""").setBodyDelay(600,TimeUnit.MILLISECONDS).addHeader("Set-Cookie","__Host-homeroom=renewed-secret; Path=/; Secure; HttpOnly"))
         val slow=async(Dispatchers.IO) {api.uploadChunk("u",0,byteArrayOf(1),"x")}
-        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}  // upload dispatched pre-renew
+        withContext(Dispatchers.IO) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))} // upload dispatched pre-renew
         val renew=async(Dispatchers.IO) {api.renewOnOpen()}
-        withContext(Dispatchers.IO) {repeat(2) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}}  // instance + renew POST
-        delay(450)  // poison evaluated mid-window (300ms), renew commits at ~600ms
-        assertEquals("new-secret",session.cookie)  // poison dropped by the in-flight gate
+        withContext(Dispatchers.IO) {repeat(2) {assertNotNull(server.takeRequest(3,TimeUnit.SECONDS))}} // instance + renew POST
+        delay(450) // poison evaluated mid-window (300ms), renew commits at ~600ms
+        assertEquals("new-secret",session.cookie) // poison dropped by the in-flight gate
         slow.await()
         renew.await()
         assertEquals("renewed-secret",session.cookie)
@@ -232,7 +232,7 @@ class RotationHttpTest {
         try {client().eventDirect("e");fail("revoked") } catch(e:SessionEndedException) {assertEquals("session_ended",e.reason)}
         assertEquals(1,server.requestCount)
     }
-    // Missing-case fill (I2 09:57): the GET /owner/session rotation path must
+    // Missing-case fill (57): the GET /owner/session rotation path must
     // drop BOTH the Set-Cookie header and the body CSRF when the operation's
     // generation went stale mid-flight (sign-out interleaved at the
     // harness-only preDispatchHook, after the request was built from the

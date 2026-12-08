@@ -62,7 +62,7 @@ class V3RenderTest {
             nav.setBadges(2,2)
             nav.javaClass.getDeclaredMethod("updateSelection").apply{isAccessible=true}.invoke(nav)
             // Actual badge VIEW checks (number + visibility), accessibility
-            // content descriptions kept alongside, per I2's partial review.
+            // content descriptions kept alongside, per partial review.
             val items=field(nav,"items").get(nav) as LinearLayout
             val chatsCell=items.getChildAt(0) as LinearLayout
             val rulesCell=items.getChildAt(1) as LinearLayout // tab order: chats, rules, files, settings
@@ -237,7 +237,7 @@ class V3RenderTest {
         c.pause()
     }
 
-    // fp66 MUST: an OWN message carrying a reply quote - light ink on the dark
+    // MUST: an OWN message carrying a reply quote - light ink on the dark
     // well inside the accent bubble, accent bar. Native render, neutral fixture.
     @Test fun ownQuoteInkEvidence() {
         val(c,a)=activity()
@@ -251,7 +251,7 @@ class V3RenderTest {
         c.pause()
     }
 
-    // fp66: setup with a FAILED check (Needs attention) gets the danger "!"
+    // setup with a FAILED check (Needs attention) gets the danger "!"
     // glyph and danger state word, distinct from a waiting step.
     @Test fun failedSetupEvidence() {
         val(c,a)=activity()
@@ -262,7 +262,7 @@ class V3RenderTest {
         render(a,setup,"Set up HomeRoom",null,"setup-failed")
         c.pause()
     }
-    // Capture-under-lock gate (I2, Nov 24): while FLAG_SECURE or the lock
+    // Capture-under-lock gate: while FLAG_SECURE or the lock
     // cover is up, the nav must not capture the content column into retained
     // buffers; transitions drop prior buffers and cancel posted runnables.
     @Test fun captureBlockedUnderSecureFlagAndCover() {

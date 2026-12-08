@@ -25,13 +25,13 @@ class V15NetworkTest {
         try {test(server,session,api)}finally {server.shutdown();session.clear()}
     }
     private fun bootstrap(server:MockWebServer) {server.enqueue(MockResponse().setBody("""{"csrf":"csrf","session_id":"session"}"""))}
-    // UNVERIFIED RECOVERED CONTRACT (operator-supplied Nov11 revision-archive
+    // UNVERIFIED RECOVERED CONTRACT (release evidence-supplied Nov11 revision-archive
     // recovery, not owner-authenticated): asserts a route-specific rejection of
     // Set-Cookie on held /owner/updates polls. The 1.5-era backend source that
-    // served that route is absent from every accessible tree (operator bounded
+    // served that route is absent from every accessible tree (release evidence bounded
     // host/archive/repo search Nov24; TestLab archive has no backend source),
     // so the exclusion is unverifiable. Current frozen production policy is
-    // enrolled-origin + current-generation acceptance on every route (I2 09:53-
+    // enrolled-origin + current-generation acceptance on every route (-
     // 09:55: keep current pending reconciliation). This is NOT classified as an
     // implementation bug and NOT as a proven security defect; held as ignored
     // evidence until 1.5-era backend source or an owner decision resolves it.
@@ -46,7 +46,7 @@ class V15NetworkTest {
         val held=server.takeRequest();assertEquals("/homeroom/v1/owner/updates?wait=0&limit=100",held.path)
         assertEquals("__Host-homeroom=original",held.getHeader("Cookie"))
     }
-    // CHARACTERIZATION of the CURRENT frozen policy (Nov 24; I2 09:57): an
+    // CHARACTERIZATION of the CURRENT frozen policy: an
     // enrolled-origin Set-Cookie on a held /owner/updates response under the
     // CURRENT operation generation IS accepted, identical to every other
     // route. Pins present behavior only - NOT parity or safety sign-off and
@@ -58,7 +58,7 @@ class V15NetworkTest {
         api.heldUpdates(null,0)
         assertEquals("rotated",session.cookie)
     }
-    // ACTIVE guard coverage (I2 09:57: preserve origin+generation rejection):
+    // ACTIVE guard coverage (57: preserve origin+generation rejection):
     // a sign-out landing between request build and response (interleaved at
     // the harness-only preDispatchHook) invalidates the operation generation,
     // so the held response's Set-Cookie is dropped and dead credentials are

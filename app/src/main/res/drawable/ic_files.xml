@@ -1,8 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <!-- 1.9: the owner's BingeMote FolderIcon (his pick there, requested for
-         HomeRoom Nov 26): thin outline folder with rounded corners and a tab
+    <!-- 1.9: the owner's BingeMote FolderIcon (requested for
+         HomeRoom too): thin outline folder with rounded corners and a tab
          divider line. Same geometry on a 0..1 grid: points
          (.177,.772) (.177,.245) (.449,.245) (.517,.330) (.823,.330) (.823,.772),
          corner radius .034, stroke .0357, divider at y=.415. -->
