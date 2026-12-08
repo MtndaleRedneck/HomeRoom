@@ -718,7 +718,9 @@ jobs:
             python3 ci/anr-guard.py --check i-feedback-large || { $R; exit 1; }
             adb shell input keyevent KEYCODE_BACK
             sleep 3
-            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml | grep -o 'text="Settings"' | awk 'END{exit NR<2}' || { echo "Settings not under the restored Feedback page"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
+            # v3 has no top bar, so the page carries no "Settings" title node: assert Settings page
+            # content is back on screen instead of counting title occurrences.
+            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml | grep -qE 'text="(Needs you|Activity|AI team|Muted rooms)"' || { echo "Settings page content not on screen after BACK from Feedback"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
             python3 ci/anr-guard.py i-settings-large || { $R; exit 1; }
             adb exec-out screencap -p > i-settings-large.png
             python3 ci/anr-guard.py --check i-settings-large || { $R; exit 1; }
