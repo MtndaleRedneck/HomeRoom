@@ -9,22 +9,22 @@ import org.json.JSONObject
 import org.json.JSONArray
 
 class GuideScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {screenScope.launch {
         try {
             val g=OwnerAiGuide.from(host.api.ownerAiGuide())
             body.removeAllViews()
             val card=sectionCard(context,"AI guide")
-            card.addView(text(context,"Version ${g.version}"+(if(g.source.isNullOrBlank())"" else " · "+g.source),12.5f,C.muted),android.widget.LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(8)})
-            if(g.text.isBlank())card.addView(text(context,"No guide has been published yet.",13f,C.muted)) else card.addView(text(context,g.text,14f,C.text).apply {setTextIsSelectable(true)})
+            card.addView(text(context,"Version ${g.version}"+(if(g.source.isNullOrBlank())"" else " · "+g.source),12f,C.muted),android.widget.LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(8)})
+            if(g.text.isBlank())card.addView(text(context,"No guide has been published yet.",12f,C.muted)) else card.addView(text(context,g.text,14f,C.text).apply {setTextIsSelectable(true)})
             body.addCard(card)
         } catch(e:SessionEndedException) {host.onSessionEnded(e)} catch(_:Exception) {body.removeAllViews();body.addView(errorCard(context,"Couldn't load the AI guide.") {onShow()})}
     }}
 }
 
 class DashboardScreen(context:Context,private val activityLog:Boolean):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private var cursor:String?=null
     private var loading=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
@@ -62,7 +62,7 @@ class DashboardScreen(context:Context,private val activityLog:Boolean):Screen(co
 }
 
 class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private var busy=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {render()}
@@ -70,7 +70,7 @@ class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) 
     private fun render() {
         body.removeAllViews()
         body.addView(text(context,room.name,21f,C.text,true))
-        body.addView(text(context,"Reading access includes the preceding 30 days of room messages.",13f,C.muted))
+        body.addView(text(context,"Reading access includes the preceding 30 days of room messages.",12f,C.muted))
         action("Rename room") {
             val box=input(context,"Room name").apply {setText(room.name);filters=arrayOf(android.text.InputFilter.LengthFilter(40))}
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Rename room").setView(box).setNegativeButton("Cancel",null).setPositiveButton("Save") {_,_->mutate("rename",JSONObject().put("display_name",box.text.toString().trim()))}.showTracked()
@@ -97,7 +97,7 @@ class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) 
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle(if(room.archived)"Unarchive for everyone?" else "Archive for everyone?").setMessage(if(room.archived)"Allows new posts again; keeps history." else "Stops new posts; keeps history.").setNegativeButton("Cancel",null).setPositiveButton("Confirm") {_,_->mutate("archive",JSONObject().put("archived",!room.archived))}.showTracked()
         }
         action("Export retained room history") {export()}
-        body.addView(text(context,"Export includes retained messages, rules and file metadata. File bytes are not embedded. Permissions and retention are checked on every page.",13f,C.muted))
+        body.addView(text(context,"Export includes retained messages, rules and file metadata. File bytes are not embedded. Permissions and retention are checked on every page.",12f,C.muted))
     }
     private fun mutate(action:String,body:JSONObject) {runChange {host.api.roomMutation(room.id,action,body.put("metadata_version",room.metadataVersion))}}
     private fun runChange(fn:suspend ()->JSONObject) {
