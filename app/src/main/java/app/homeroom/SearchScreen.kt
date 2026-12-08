@@ -73,7 +73,7 @@ class SearchScreen(context:Context,private val roomId:String?=null):Screen(conte
             val room=host.cachedRooms().firstOrNull {it.id==hit.roomId}
             cell.addView(text(context,(room?.name ?: hit.roomName)+" · "+formatRoomTime(hit.createdAt),12f,C.muted,true))
             val value=android.text.SpannableString(hit.excerpt)
-            // RECONSTRUCTED: when the server omits the range, find the query in the excerpt.
+            // When the server omits the range, find the query in the excerpt.
             val start=if(hit.matchStart>=0) hit.matchStart else if(currentQuery.isNotEmpty()) hit.excerpt.indexOf(currentQuery,ignoreCase=true) else -1
             val length=if(hit.matchLength>0) hit.matchLength else if(start>=0) currentQuery.length else 0
             if(start>=0 && length>0 && start+length<=value.length)value.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),start,start+length,0)

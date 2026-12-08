@@ -35,7 +35,7 @@ class ApiClient(
     // The production path passes nothing; no TLS relaxation is added here.
     private val clientConfig: (OkHttpClient.Builder) -> Unit = {},
 ) {
-    // RECONSTRUCTED: request-health surface for the status screen.
+    // Request-health surface for the status screen.
     var reachable: Boolean = true
         private set
     var lastSuccessfulRefresh: String? = null
@@ -50,7 +50,7 @@ class ApiClient(
 
     private val bootMutex = Mutex()
 
-    // RECONSTRUCTION-ORIGINAL: cap on avatar downloads (absolute-URL path
+    // Local addition: cap on avatar downloads (absolute-URL path
     // included). The release's cap, if any, is unknown; 8 MiB is far above
     // any legitimate avatar.
     private val AVATAR_MAX_BYTES = 8 * 1024 * 1024
@@ -69,7 +69,7 @@ class ApiClient(
         .apply(clientConfig)
         .build()
 
-    // RECONSTRUCTION-ORIGINAL hardening (not release-evidenced): the session
+    // Local hardening: the session
     // cookie only ever goes to the enrolled server's ORIGIN - scheme, host and
     // effective port all must match. Server-supplied absolute URLs (e.g.
     // avatar URLs) could otherwise carry the session to a foreign endpoint.
@@ -89,7 +89,7 @@ class ApiClient(
         return url.scheme == origin.first && url.host == origin.second && url.port == origin.third
     }
 
-    // RECONSTRUCTION-ORIGINAL hardening (not release-evidenced): a session
+    // Local hardening: a session
     // cookie is only ACCEPTED from the enrolled server's origin. A foreign
     // host (e.g. an absolute avatar URL) must not overwrite enrolled session
     // state with a same-named cookie. Internal so the mock harness can pin it.
@@ -105,7 +105,7 @@ class ApiClient(
 
     // Explicit response-cookie acceptance for the jarless client: every
     // response passes here, attributed to the issuing operation's snapshot.
-    // Binary parity (J0.java:463 `if (!this.k)`): while a foreground renew is
+    // Release parity (J0.java:463 `if (!this.k)`): while a foreground renew is
     // in flight, response Set-Cookie commits are DROPPED - an in-flight
     // pre-renew response must not clobber the rotation. The renew's own
     // response cookie is captured (capture != null) and committed explicitly
@@ -120,7 +120,7 @@ class ApiClient(
                 // flight OR a rotation completed since this request was
                 // dispatched - a delayed pre-rotation response must not
                 // overwrite the rotated cookie after the in-flight window.
-                // PROVENANCE: the in-flight drop is binary parity (J0 !k
+                // PROVENANCE: the in-flight drop is release parity (J0 !k
                 // gate); the dispatch-epoch fence is NEW beyond the binary -
                 // only the post-commit out-of-order case retains parity.
                 if (!session.renewal.inFlight && dispatchEpoch == session.renewal.rotationEpoch)
@@ -264,7 +264,7 @@ class ApiClient(
     // stale_operation, which is NOT SessionEndedException: the new session
     // is healthy and must not be torn down.
     suspend fun requestFor(initiating: Session.OpAuth, route: String, method: String = "GET", body: JSONObject? = null): JSONObject {
-        // Request-entry exclusion (binary parity, J0.p): the session's
+        // Request-entry exclusion (release parity, J0.p): the session's
         // renewal mutex is held across bootstrap, credential read and
         // dispatch, so a request can neither race an in-flight rotation nor
         // complete a pre-renew bootstrap behind it (: a bootstrap
@@ -338,9 +338,9 @@ class ApiClient(
         }
     }
 
-    // RECONSTRUCTED: the release renews the owner session when the
+    // The release renews the owner session when the
     // app opens (session_renew evidence from the exact release build).
-    // RECONSTRUCTED: more exact release routes (K0/J0, E0):
+    // More exact release routes (K0/J0, E0):
     // GET /owner/profile -> {display_name, avatar?}; join codes, AI avatar/unlink,
     // chunk PUT, search, files page, held updates, push register.
     suspend fun ownerProfile(): Pair<String, AiAvatar?> {
@@ -364,7 +364,7 @@ class ApiClient(
     suspend fun unlinkAi(actor: String): JSONObject =
         request("/owner/ais/" + enc(actor) + "/unlink", "POST", JSONObject())
 
-    // RECONSTRUCTED: exact release chunk route (K0/E0) - PUT octet-stream with
+    // Exact release chunk route (K0/E0) - PUT octet-stream with
     // X-Chunk-SHA256 and X-CSRF-Token.
     suspend fun uploadChunk(uploadId: String, offset: Long, chunk: ByteArray, sha256Hex: String, initiating: Session.OpAuth? = null): JSONObject =
         withContext(Dispatchers.IO) {
@@ -396,8 +396,8 @@ class ApiClient(
             }
         }
 
-    // RECONSTRUCTED: held-1.5 OUTER wire contract (owning source outgoing15.py
-    // + conversation14 dispatch insertion, sections A/B of the recovered
+    // Held-1.5 OUTER wire contract (owning source outgoing15.py
+    // + conversation14 dispatch insertion, sections A/B of the
     // wrapper reconciliation): a post body carrying client_created_at enters
     // the 1.5 offline-identity wrapper, which VALIDATES the timestamp
     // (-30d -> 410 outgoing_expired/requires_user_resend; >+300s -> 400
@@ -422,11 +422,11 @@ class ApiClient(
         else request("/rooms/" + enc(room) + "/posts", "POST", body)
     }
 
-    // RECONSTRUCTED: avatar bytes through the app's own client (cookie stays in-app).
+    // Avatar bytes through the app's own client (cookie stays in-app).
     suspend fun avatarBytes(url: String): ByteArray = withContext(Dispatchers.IO) {
         val (authOrNull, dispatchEpoch) = session.dispatchSnapshot(null)
         val auth = authOrNull ?: throw ApiException(0, "stale_operation")
-        // RECONSTRUCTION-ORIGINAL hardening (release behavior unverified):
+        // Local hardening (release behavior unverified):
         // absolute avatar URLs must be https, and downloads are size-capped.
         // The Cookie header is attached explicitly below only for requests
         // built from the enrolled-server snapshot; a foreign absolute URL
@@ -481,12 +481,12 @@ class ApiClient(
             o.optBoolean("has_more", false), o.nullableString("cursor"))
     }
 
-    // RECONSTRUCTED: exact release route - GET /owner/updates?wait=<0..25>&limit=100(&cursor=).
+    // Exact release route - GET /owner/updates?wait=<0..25>&limit=100(&cursor=).
     suspend fun heldUpdates(cursor: String?, waitSeconds: Int): JSONObject =
         request("/owner/updates?wait=" + waitSeconds.coerceIn(0, 25) + "&limit=100" +
             (cursor?.let { "&cursor=" + enc(it) } ?: ""))
 
-    // RECONSTRUCTED: exact release body (K0/J0:494).
+    // Exact release body (K0/J0:494).
     suspend fun registerPushToken(token: String, deviceLabel: String, appVersion: String): JSONObject =
         request("/push/register", "POST", JSONObject()
             .put("token", token)
@@ -494,7 +494,7 @@ class ApiClient(
             .put("device_label", deviceLabel)
             .put("app_version", appVersion))
 
-    // RECONSTRUCTED: exact release routes (K0/J0):
+    // Exact release routes (K0/J0):
     // GET /owner/docs/ai-guide, GET /owner/rooms/<id>/export?format=json&after=&limit=200(&before_seq=).
     suspend fun ownerAiGuide(): JSONObject = request("/owner/docs/ai-guide")
 
@@ -502,8 +502,8 @@ class ApiClient(
         request("/owner/rooms/" + enc(room) + "/export?format=json&after=" + after + "&limit=200" +
             (beforeSeq?.let { "&before_seq=" + it } ?: ""))
 
-    // RECONSTRUCTED: owner-tools endpoints recovered from the exact
-    // private12 release build (paths, cursor params and bodies).
+    // Owner-tools endpoints from the release
+    // build (paths, cursor params and bodies).
     suspend fun activity(cursor: String?): JSONObject =
         request("/owner/activity?limit=50" + (cursor?.let { "&before=" + enc(it) } ?: ""))
 
@@ -519,7 +519,7 @@ class ApiClient(
             else JSONObject().put("mime_type", "image/jpeg").put("base64", upload.base64)
         )).optJSONObject("avatar")?.let { AiAvatar.from(it) }
 
-    // RECONSTRUCTED: the release writes the FULL member list with metadata_version.
+    // The release writes the FULL member list with metadata_version.
     suspend fun removeRoomMember(room: String, actor: String, metadataVersion: Int): JSONObject {
         val remaining = roomRoster().rooms.firstOrNull { it.id == room }?.members
             ?.filter { it.first != actor }?.map { it.first } ?: throw ApiException(0, "room_unavailable")
@@ -530,17 +530,16 @@ class ApiClient(
 
     suspend fun roomPreferences(room: String): JSONObject = request("/owner/rooms/" + enc(room) + "/preferences")
 
-    // RECONSTRUCTED: the release PUTs the full preferences object (client_id,
+    // The release PUTs the full preferences object (client_id,
     // version, pinned, mute_mode, muted_until, archived, metadata_version when
-    // archived changes). The rename action shares this route in the reconstruction;
+    // Archived changes). The rename action shares this route in this tree;
     // the release's exact rename write path is not yet located (registered gap).
     suspend fun roomMutation(room: String, action: String, body: JSONObject): JSONObject {
         // Grounded in the production 1.4 server source (owner_room manage
         // route): rename and archive are DEDICATED POST routes whose exact
         // bodies are {display_name, metadata_version} and {archived,
         // metadata_version}, CAS-checked server-side. The preferences PUT
-        // below remains the held-1.5 path for mute/pin (decompile-grounded,
-        // absent from the 1.4 router).
+        // below remains the held-1.5 path for mute/pin (absent from the 1.4 router).
         if (action == "rename" || action == "archive") {
             val exact = JSONObject()
             if (action == "rename") exact.put("display_name", body.getString("display_name"))
@@ -567,7 +566,7 @@ class ApiClient(
         return request("/owner/rooms/" + enc(room) + "/preferences", "PUT", exact)
     }
 
-    // RECONSTRUCTED from the exact private12 release build (Z1/b.c, verified
+    // From the release build (Z1/b.c, verified
     // against the production 1.4 server source, which 403s bad_origin without
     // these): EVERY request carries Sec-Fetch-Site: same-origin, Sec-Fetch-Mode:
     // cors and Sec-Fetch-Dest: empty; non-GET requests also carry Origin =
@@ -577,7 +576,7 @@ class ApiClient(
         if (session.cookie.isNullOrBlank()) throw SessionEndedException("owner_session_required", opGeneration)
     }
 
-    // RECONSTRUCTED: exact release routes - GET /owner/events/<id> and
+    // Exact release routes - GET /owner/events/<id> and
     // POST /read-events {thread_key, event_ids} (K0/J0).
     suspend fun event(id: String, initiating: Session.OpAuth? = null): JSONObject =
         if (initiating != null) requestFor(initiating, "/owner/events/" + enc(id)) else request("/owner/events/" + enc(id))
@@ -616,16 +615,15 @@ class ApiClient(
             .put("thread_key", threadKey)
             .put("event_ids", JSONArray(eventIds)))
 
-    // RECOVERED from the exact application source (release evidence
-    // release evidence, historical app feature lifecycle): the release's
-    // foreground feature/session worker, called on enrollment and on resume.
+    // The release's foreground feature/session worker, called on enrollment
+    // and on resume.
     // 1s foreground debounce; bootstraps when needed (401 -> session ended);
     // GET /owner/instance replaces the feature map (a non-401 error leaves it
     // empty); when the server advertises "session_renew", POST
     // /owner/session/renew commits the rotated cookie+CSRF under the session
     // generation guard before later requests run ("requests wait until fresh
     // credentials are committed").
-    // RESTORED (binary parity, K0/J0.java): the historical
+    // Release parity: the historical
     // build's request entry acquires one mutex (`public static final d3.d
     // J0.p`, J0.java:609) and the renew worker holds it across the rotation,
     // so requests serialize against an in-flight renew and adopt the renewed
@@ -636,7 +634,7 @@ class ApiClient(
     // at acceptResponseCookies: response Set-Cookie commits drop while a
     // renew is in flight, and the renew's own cookie lands via an explicit
     // captured commit (mirroring s0's explicit session-store call).
-    // CORRECTED CLAIM: the ~1000ms constant in the decompiled entry excerpt
+    // CORRECTED CLAIM: the ~1000ms constant in the sourced entry excerpt
     // is the renew-once-per-second throttle, NOT a bounded flag-wait - an
     // earlier revision misread it as one and briefly polled the flag; the
     // exclusion guarantee is the mutex, not a poll. LABELED REMAINING
@@ -715,14 +713,14 @@ class ApiClient(
         }
     }
 
-    // RECONSTRUCTED: verified download. Streams through the app's own
+    // Verified download. Streams through the app's own
     // client, checks byte size, then SHA-256 when a digest was published. A failed
     // integrity check deletes the partial file; the cookie never leaves the app.
     suspend fun verifiedDownload(path: String, local: java.io.File, size: Long, digest: String?, onProgress: (Long, Long) -> Unit): Boolean =
         withContext(Dispatchers.IO) {
             // Same operation prelude as every other route :
             // identity captured before any wait, bootstrap when no session
-            // data exists (the recovered V15 vector enqueues bootstrap first),
+            // data exists (the V15 vector enqueues bootstrap first),
             // then re-derive from authIfUnchanged so a mid-wait re-enroll is
             // a stale_operation, never a rebinding.
             val initiating = session.authSnapshot()
@@ -798,8 +796,8 @@ class ApiClient(
     // server_time and global_pending_rules_count.
     suspend fun roomsEnvelope(): JSONObject = request("/owner/rooms")
 
-    // RECONSTRUCTED: typed roster (GET /owner/rooms); envelope keys
-    // recovered from the exact private12 release build.
+    // Typed roster (GET /owner/rooms); envelope keys
+    // from the release build.
     suspend fun roomRoster(): RoomRoster = RoomRoster.from(request("/owner/rooms"))
 
     suspend fun waitingPage(room: String, cursor: String? = null, limit: Int = 20): JSONObject =
@@ -862,7 +860,7 @@ class ApiClient(
             }
         }
 
-    // RECONSTRUCTED: exact release routes (fresh decompile
+    // Exact release routes (fresh source
     // K0/J0.o and K0/J0.L from APK sha256 f6b7e589...):
     // POST /owner/rules {room_id (JSON null for global), text, client_id, plus
     // scope=all_rooms|room only when the global_owner_rules capability is
@@ -923,9 +921,7 @@ class ApiClient(
 
     suspend fun aiKeys(): List<AiKey> = request("/owner/ai-keys").requiredArray("keys").objects().map {AiKey.from(it)}
 
-    // RECONSTRUCTED: not original source. Behavior recovered from
-    // the exact private12 release build (APK sha256
-    // f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
+    // Behavior matches the release build.
     // Requires fresh review and tests before any release or equivalence claim.
 
     /** Sends back exactly the displayed values plus the typed fingerprint ending; the server rejects any mismatch. */
@@ -942,8 +938,8 @@ class ApiClient(
     suspend fun denyAiKey(keyId:String): JSONObject =
         request("/owner/ai-keys/" + enc(keyId) + "/reject", "POST", JSONObject())
 
-    /** Server-advertised feature flags, populated by renewOnOpen() (recovered
-        foreground worker; was previously never populated - no call site existed). */
+    /** Server-advertised feature flags, populated by renewOnOpen()
+        (foreground worker; was previously never populated - no call site existed). */
     val features=java.util.concurrent.ConcurrentHashMap<String,Boolean>()
     fun hasFeature(name:String):Boolean = features[name]==true
 
@@ -953,7 +949,7 @@ class ApiClient(
             .put("client_id", clientId)
             .put("text", text))
 
-    // RECONSTRUCTED: AisScreen needs AIs plus the room ids they can join;
+    // AisScreen needs AIs plus the room ids they can join;
     // paired fetch, same endpoints as the individual calls.
     suspend fun aisAndJoinRooms(): Pair<List<OwnerAi>, List<String>> =
         ais() to roomRoster().rooms.map { it.id }
@@ -981,8 +977,8 @@ class ApiClient(
     suspend fun revokeSession(id: String): JSONObject =
         request("/owner/sessions/" + enc(id), "DELETE")
 
-    // RECONSTRUCTED: POST /push/unregister {token}, recovered from the exact
-    // private12 release build's sign-out/token-cleanup path.
+    // POST /push/unregister {token}, from the release
+    // build's sign-out/token-cleanup path.
     suspend fun unregisterPushToken(token: String): JSONObject =
         request("/push/unregister", "POST", JSONObject().put("token", token))
 

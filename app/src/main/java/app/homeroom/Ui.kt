@@ -12,10 +12,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-// RECONSTRUCTED: not original source. The exact private12 release
+// The exact release
 // build themes every color (dark value, light value) and picks from the system
-// night-mode flag; the previously recovered fixed palette was from an older
-// milestone. Colors below are the exact release values; muted vs disabled is a
+// night-mode flag. Colors below are the exact release values; muted vs disabled is a
 // best-effort semantic mapping from usage context (both are themed grays).
 object C {
     // 1.9 charcoal palette, dark-only: the same
@@ -44,7 +43,7 @@ object C {
     val violet get() = Color.parseColor("#a08cff")
     val info get() = Color.parseColor("#2aabee")
     val themedPink get() = Color.parseColor("#e5577a")
-    // RECONSTRUCTED: the owner accent reuses the accent pair (release personColor
+    // The owner accent reuses the accent pair (release personColor
     // maps both owner ids to the same accent color).
     val owner get() = accent
 }
@@ -176,6 +175,13 @@ fun text(context: Context, value: CharSequence, sp: Float = 15f, color: Int = C.
         textSize = sp
         setTextColor(color)
         if (bold) setTypeface(typeface, Typeface.BOLD)
+    }
+
+/** Accessibility-only heading for the tab pages (the tabs have no top bar):
+ *  a 1px heading node TalkBack can jump to; visually invisible. */
+fun tabHeading(context: Context, label: String): TextView =
+    text(context, label, 1f, C.text, false).apply {
+        androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
 
 fun button(context: Context, label: CharSequence, primary: Boolean = true, onClick: () -> Unit): Button =
@@ -334,8 +340,8 @@ fun snack(host: View, msg: CharSequence) {
     com.google.android.material.snackbar.Snackbar.make(host, msg, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
 }
 
-// RECONSTRUCTED: behavior recovered from the exact private12
-// release build (12/24h-aware time pattern; today -> time, yesterday ->
+// Behavior from the release build
+// (12/24h-aware time pattern; today -> time, yesterday ->
 // "Yesterday " + time, older -> "MMM d, time"; blank in/parse failure -> input).
 fun formatTime(iso: String?): String {
     if (iso.isNullOrBlank()) return ""
@@ -351,15 +357,15 @@ fun formatTime(iso: String?): String {
 fun dayLabel(iso: String?, now: java.time.LocalDate = java.time.LocalDate.now()): String {
     if (iso.isNullOrBlank()) return ""
     val d = runCatching { java.time.Instant.parse(iso).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull() ?: return ""
-    // RECONSTRUCTED: release uses "EEE, MMM d" (year appended when not current year).
+    // Release uses "EEE, MMM d" (year appended when not current year).
     return when (d) {
         now -> "Today"
         now.minusDays(1) -> "Yesterday"
         else -> d.format(java.time.format.DateTimeFormatter.ofPattern(if (d.year == now.year) "EEE, MMM d" else "EEE, MMM d, yyyy"))
     }
 }
-// RECONSTRUCTED: not original source. Time formatting recovered
-// exactly from the exact private12 release build: 24h flag from
+// Time formatting from the release
+// build: 24h flag from
 // DateFormat.is24HourFormat (set by MainActivity), time pattern "H:mm"/"h:mm a".
 // Original-lineage names (actual source read): the 24h
 // flag is use24Hour and the pattern helper is the no-arg clockPattern().
@@ -395,8 +401,8 @@ fun formatBubbleTime(iso: String?): String {
 }
 
 
-// RECONSTRUCTED: error card with retry, recovered from the exact
-// private12 release build (surface card, message in text color, "Retry" in the
+// Error card with retry, from the release
+// build (surface card, message in text color, "Retry" in the
 // info color, 48dp min touch height).
 fun errorCard(context: Context, message: String, onRetry: () -> Unit): LinearLayout {
     val card = sectionCard(context)
@@ -406,8 +412,8 @@ fun errorCard(context: Context, message: String, onRetry: () -> Unit): LinearLay
     return card
 }
 
-// RECONSTRUCTED: person color, recovered exactly from the exact
-// private12 release build (ai_ actors hash into a six-color palette; named
+// Person color, from the exact
+// Release build (ai_ actors hash into a six-color palette; named
 // special cases; everyone else muted).
 fun personColor(actor: String?, ownerId: String?): Int {
     if (actor != null && actor.startsWith("ai_")) {

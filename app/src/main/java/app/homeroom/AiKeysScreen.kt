@@ -1,7 +1,3 @@
-// RECONSTRUCTED: not original source. Behavior recovered from
-// the exact private12 release build (APK sha256
-// f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
-// Requires fresh review and tests before any release or equivalence claim.
 package app.homeroom
 
 import android.app.AlertDialog

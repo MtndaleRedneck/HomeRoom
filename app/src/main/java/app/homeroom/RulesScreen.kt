@@ -12,7 +12,7 @@ import org.json.JSONObject
 
 /** Rules preserve active and proposed versions as separate server facts. */
 class RulesScreen(context:Context):Screen(context) {
-    // RECONSTRUCTED: optional scope handoff when opened from an activity item.
+    // Optional scope handoff when opened from an activity item.
     private var preparedScope: String? = null
     fun prepareScope(roomId: String?) { preparedScope = roomId }
 
@@ -27,6 +27,7 @@ class RulesScreen(context:Context):Screen(context) {
     private val inFlight=mutableSetOf<String>()
     init {
         val aiNames=host.cachedRooms().flatMap { it.members }.distinctBy { it.first }.filter { it.first!=host.session.ownerId }.map { it.second }
+        root.addView(tabHeading(context,"Rules"),LinearLayout.LayoutParams(-1,1))
         root.addView(text(context,"What "+aiNames.joinToString(" and ").ifBlank { "your AIs" }+" work by",12f,C.muted).apply { setPadding(dp(16),0,dp(16),dp(12)) })
         root.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled=false;addView(chips) })
         val scroll=ScrollView(context);scroll.addView(cards);root.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))

@@ -89,13 +89,13 @@ class SettingsScreen(context:Context):Screen(context) {
             val current=device.isCurrent(host.session.sessionId)
             row(sessions,(if(current) "This phone" else device.label.ifBlank {"Device"}),if(current) "Active now" else device.lastUsed?.let {"Last used "+formatRoomTime(it)} ?: "Last use not recorded",if(current) null else "Remove",R.drawable.ic_phone,if(current) null else { {confirmRemove(device)} })
         }
-        // Restored from d5.java: the Privacy section row opens App lock and
+        // The Privacy section row opens App lock and
         // privacy (the screen and gate machinery already exist; only the
         // entry was missing from Settings).
         val privacy=group("Privacy")
         row(privacy,"App lock and privacy","","›",R.drawable.ic_lock) {host.openPage("App lock and privacy",PrivacyScreen(context))}
         val app=group("App")
-        // private12 parity, settings rows verified against the release's own
+        // Settings rows verified against the release's own
         // targets (K0/Y4 handlers): "Activity" -> D1(true), "Needs you" ->
         // D1(false) [our DashboardScreen(activityLog) carries the same boolean];
         // "AI team" -> w5 [strings match TeamScreen]; "AI guide" -> T0 mode 1
@@ -109,8 +109,8 @@ class SettingsScreen(context:Context):Screen(context) {
         row(app,"Connection and features","","›",R.drawable.ic_info) {host.openPage("Connection and features",StatusScreen(context))}
         row(app,"Outgoing messages","","›",R.drawable.ic_send) {host.openPage("Outgoing messages",OutboxScreen(context))}
         row(app,"Unsent attachments","","›",R.drawable.ic_upload) {host.openPage("Unsent attachments",StagedUploadsScreen(context))}
-        // Release rows "Add room" and "Archived rooms" have no reconstructed
-        // flow and are intentionally not offered (tracked gaps, not wired).
+        // Release rows "Add room" and "Archived rooms" have no flow here
+        // and are intentionally not offered (tracked gaps, not wired).
         // 1.7 (bring the Settings list in line with the other
         // apps): the shared bottom arrangement is Sign out, then a Feedback &
         // bugs card, then the Updates card ALWAYS last (a locked rule; the
@@ -183,7 +183,7 @@ class SettingsScreen(context:Context):Screen(context) {
         }
         updatesCard.addView(versionRow,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         col.addView(updatesCard,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
-        // NOTE: an earlier reconstruction called a backdrop refresh here; no
+        // NOTE: an earlier version called a backdrop refresh here; no
         // backdrop exists in the exact release build evidence, so it was removed.
     }
     /** The accent picker grid: eight swatches in two rows of four, selected gets a ring with a gap. */

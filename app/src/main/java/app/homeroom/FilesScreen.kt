@@ -24,6 +24,7 @@ class FilesScreen(context:Context):Screen(context) {
     private var loading=false
     private var generation=0
     init {
+        root.addView(tabHeading(context,"Files"),LinearLayout.LayoutParams(-1,1))
         root.addView(searchTile(context,"Search files") { showSearch() },LinearLayout.LayoutParams(-1,-2).apply { setMargins(dp(16),dp(12),dp(16),dp(8)) })
         root.addView(text(context,"What you and your AIs shared, by room",12f,C.muted).apply { setPadding(dp(16),0,dp(16),dp(12)) })
         root.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled=false;addView(chips) })

@@ -6,7 +6,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /**
- * RECONSTRUCTED: add linked AIs to a room (release K0/k: "Add to",
+ * add linked AIs to a room (release K0/k: "Add to",
  * room list). Writes the FULL member list via POST /owner/rooms/<id>/members,
  * matching the release members route. Exact release layout is not verified.
  */

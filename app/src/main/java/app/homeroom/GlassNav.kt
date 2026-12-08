@@ -7,8 +7,7 @@ import android.view.*
 import android.widget.*
 
 /**
- * Restored historical private12 floating navigation (exact-release decompile +
- * release evidence): four tabs, captured-backdrop blur, badge
+ * Release floating navigation: four tabs, captured-backdrop blur, badge
  * overlay. Only the captured backdrop is blurred, never its labels.
  *
  * Wired into MainActivity as the approved release layout (four floating

@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * RECONSTRUCTION-ORIGINAL structure (review-driven): the staged-upload record
+ * Current structure (review-driven): the staged-upload record
  * and the resume completion gate as testable production logic, used by
  * AttachmentComposer. Keeps the ORIGINAL client identities across an
  * interrupted upload so a retried create/complete/post carries the same

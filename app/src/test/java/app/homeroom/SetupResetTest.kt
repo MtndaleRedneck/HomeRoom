@@ -9,8 +9,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-// Finite closure tests for the narrow privacy trace and 
-// entering Setup discards pushed pages (an unconsumed Back on SetupScreen
+// Entering Setup discards pushed pages (an unconsumed Back on SetupScreen
 // must never re-show a pre-reset page), a reset drops queued after-unlock
 // actions (they never fire), and an off-main runWhenUnlocked submission
 // posted-but-not-yet-run at reset time is dropped by its captured session
