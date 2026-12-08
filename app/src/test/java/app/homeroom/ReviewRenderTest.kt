@@ -62,7 +62,7 @@ class ReviewRenderTest {
             nav.setBadges(2,2)
             nav.javaClass.getDeclaredMethod("updateSelection").apply{isAccessible=true}.invoke(nav)
             // Actual badge VIEW checks (number + visibility), accessibility
-            // content descriptions kept alongside, per I2's partial review.
+            // content descriptions kept alongside, per partial review.
             val items=field(nav,"items").get(nav) as LinearLayout
             val chatsCell=items.getChildAt(0) as LinearLayout
             val rulesCell=items.getChildAt(1) as LinearLayout // tab order: chats, rules, files, settings

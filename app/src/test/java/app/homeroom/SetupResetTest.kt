@@ -9,7 +9,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-// Finite closure tests for the I2 76e narrow privacy trace and ChatGPT B4:
+// Finite closure tests for the narrow privacy trace and 
 // entering Setup discards pushed pages (an unconsumed Back on SetupScreen
 // must never re-show a pre-reset page), a reset drops queued after-unlock
 // actions (they never fire), and an off-main runWhenUnlocked submission
@@ -48,7 +48,7 @@ class SetupResetTest {
         assertTrue(visible is SetupScreen)
     }
 
-    // I2 be68ed6 Setup-Back trace (confirmed): signing out from a non-default
+    // Setup-Back trace (confirmed): signing out from a non-default
     // tab retained currentTab, so an unconsumed Back on SetupScreen fell to
     // the tab-switch branch and replaced Setup with main UI over a reset
     // session. showSetup now resets nav state; Back falls through to the
@@ -58,7 +58,7 @@ class SetupResetTest {
         enrolledPrefs()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         field(a,"polling").setBoolean(a,false)
-        field(a,"currentTab").setInt(a, R.id.nav_settings)  // retained tab, as after a Settings sign-out
+        field(a,"currentTab").setInt(a, R.id.nav_settings) // retained tab, as after a Settings sign-out
         Session(org.robolectric.RuntimeEnvironment.getApplication()).clear()
         a.onSignedOut()
         a.onBackPressedDispatcher.onBackPressed()
@@ -72,9 +72,9 @@ class SetupResetTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         field(a,"polling").setBoolean(a,false)
         PrivacyPrefs.set(a,"lock",true)
-        assertTrue(a.appLock.gate())  // cover up, unauthenticated
+        assertTrue(a.appLock.gate()) // cover up, unauthenticated
         var ran = false
-        a.runWhenUnlocked { ran = true }  // main thread, cover showing -> queued
+        a.runWhenUnlocked { ran = true } // main thread, cover showing -> queued
         assertFalse(ran)
         // Reset before any unlock: the queued action is discarded...
         Session(org.robolectric.RuntimeEnvironment.getApplication()).clear()
@@ -89,11 +89,11 @@ class SetupResetTest {
         enrolledPrefs()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         field(a,"polling").setBoolean(a,false)
-        shadowOf(Looper.getMainLooper()).pause()  // hold the posted runnable
+        shadowOf(Looper.getMainLooper()).pause() // hold the posted runnable
         var ran = false
-        val t = Thread { a.runWhenUnlocked { ran = true } }  // off-main: posts, returns
+        val t = Thread { a.runWhenUnlocked { ran = true } } // off-main: posts, returns
         t.start(); t.join()
-        Session(org.robolectric.RuntimeEnvironment.getApplication()).clear()  // reset BEFORE the post runs
+        Session(org.robolectric.RuntimeEnvironment.getApplication()).clear() // reset BEFORE the post runs
         shadowOf(Looper.getMainLooper()).runToEndOfTasks()
         assertFalse("posted-but-unqueued action must not survive the reset", ran)
     }
@@ -102,7 +102,7 @@ class SetupResetTest {
         enrolledPrefs()
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         field(a,"polling").setBoolean(a,false)
-        PrivacyPrefs.set(a,"lock",false)  // no cover: action runs on the main thread
+        PrivacyPrefs.set(a,"lock",false) // no cover: action runs on the main thread
         shadowOf(Looper.getMainLooper()).pause()
         var ran = false
         val t = Thread { a.runWhenUnlocked { ran = true } }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RECONSTRUCTED Nov 23, 2026: not original source. Recovered to match the
+<!-- RECONSTRUCTED: not original source. Recovered to match the
      exact private12 release build's merged manifest (app-level entries;
      library-merged entries such as the Firebase IID receiver, WorkManager and
      startup providers are added by dependencies at build time). -->

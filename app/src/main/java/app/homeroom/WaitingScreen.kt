@@ -52,7 +52,7 @@ class WaitingScreen(context:Context,private val onlyRoom:String?=null):Screen(co
         }
     }
 }
-// RECONSTRUCTED Nov 23, 2026: relative age for waiting rows. No matching helper
+// RECONSTRUCTED: relative age for waiting rows. No matching helper
 // was found in the exact release build; reconstruction-original, labeled gap.
 // internal: original-lineage tests exercise this directly (V3BehaviorTest).
 internal fun serverAge(since: String, serverTime: String?): String? {

@@ -36,18 +36,18 @@ class Session(context: Context) {
         get() = prefs.getString(KEY_COOKIE, null)
         set(v) = prefs.edit().putString(KEY_COOKIE, v).apply()
 
-    // Renewal coordination, keyed by the BACKING STORE (I2 be68ed6 finite):
+    // Renewal coordination, keyed by the BACKING STORE :
     // MainActivity, the messaging service and the notification worker each
     // construct their OWN Session wrapper over the same prefs, so a
     // per-wrapper holder gave no actual cross-object coordination. All
     // wrappers over one application share one RenewalState below - the
     // scope the binary's one-J0-per-session state effectively had.
     // Process-wide static state across UNRELATED stores would suppress
-    // other sessions' responses (I2 07d27a8 review), hence keyed, not
+    // other sessions' responses , hence keyed, not
     // static.
     internal val renewal: RenewalState = renewalStateFor(context)
 
-    // Dispatch identity (I2 be68ed6 finite): the credential snapshot and the
+    // Dispatch identity: the credential snapshot and the
     // rotation epoch must be captured under ONE lock acquisition - reading
     // them separately lets a renew commit between the reads, sending OLD
     // credentials stamped with the NEW epoch, whose response Set-Cookie
@@ -64,7 +64,7 @@ class Session(context: Context) {
         val mutex = kotlinx.coroutines.sync.Mutex()
         @Volatile var inFlight = false
         var lastForegroundRenew = 0L
-        // Rotation ordering (ChatGPT A2 finite review): bumped at every
+        // Rotation ordering: bumped at every
         // completed foreground renew commit. A response's Set-Cookie is
         // accepted only when the request's DISPATCH-time epoch still matches
         // - a delayed pre-rotation response must not overwrite the rotated
@@ -77,7 +77,7 @@ class Session(context: Context) {
         get() = prefs.getString(KEY_CSRF, null)
         set(v) = prefs.edit().putString(KEY_CSRF, v).apply()
 
-    // Attributed invalidating teardown (I2): only the session generation that
+    // Attributed invalidating teardown: only the session generation that
     // OBSERVED the 401 may be torn down - a stale response from before
     // sign-out/re-enroll must not wipe the NEW session. Teardown bumps the
     // generation under stateLock (via clear()), so in-flight old-generation
@@ -90,7 +90,7 @@ class Session(context: Context) {
             true
         }
 
-    // Operation identity check (I2 final, operation rebinding): the explicit
+    // Operation identity check: the explicit
     // recovery path must prove the session it started in still exists before
     // resending the original body - generation AND destination together,
     // under the same lock as clear().
@@ -99,7 +99,7 @@ class Session(context: Context) {
             generation == opGeneration && serverUrl == opServerUrl
         }
 
-    // Immutable operation authorization (I2 4ff0522 verdict): EVERY app
+    // Immutable operation authorization: EVERY app
     // request is built from a snapshot captured atomically under stateLock at
     // operation entry; nothing reads live session state at dispatch time, so
     // a clear+re-enroll on any thread can never rebind an in-flight body to
@@ -116,7 +116,7 @@ class Session(context: Context) {
             OpAuth(generation, serverUrl, cookie, csrf)
         }
 
-    // Operation-generation boundary (I2 recheck of 93a5b8b): response cookies
+    // Operation-generation boundary: response cookies
     // are accepted only when the generation captured BEFORE the request still
     // matches under stateLock - a response from before sign-out cannot restore
     // dead credentials through the CookieJar, which writes outside the paired
@@ -128,7 +128,7 @@ class Session(context: Context) {
             true
         }
 
-    // RECOVERED Nov 24, 2026 (operator Nov 15 readback): the foreground renew
+    // RECOVERED (release evidence): the foreground renew
     // worker committed rotated credentials durably before later requests ran.
     // A failed commit is loud (IllegalStateException) - same durability rule as
     // the staged-record transitions.
@@ -152,7 +152,7 @@ class Session(context: Context) {
     val enrolled: Boolean
         get() = !serverUrl.isNullOrBlank() && !cookie.isNullOrBlank()
 
-    // Shared atomic boundary (I2 review, Nov 24 2026): the generation
+    // Shared atomic boundary: the generation
     // comparison + credential write (withinGeneration) and clear() both hold
     // stateLock, so a renew in flight cannot resurrect old credentials after
     // sign-out - previously the check and the write were not atomic vs clear.
@@ -170,7 +170,7 @@ class Session(context: Context) {
         }
     }
 
-    // RECONSTRUCTED Nov 23, 2026: generation guard + decision review persistence,
+    // RECONSTRUCTED: generation guard + decision review persistence,
     // recovered from the exact private12 release build (prefs keys
     // "session_generation", "decision:<id>"; review writes commit() and fail loudly).
     val generation: Long
@@ -215,16 +215,16 @@ class Session(context: Context) {
     fun outboxData(): String? = prefs.getString(KEY_OUTBOX, null)
     fun saveOutboxData(value: String) { prefs.edit().putString(KEY_OUTBOX, value).apply() }
 
-    // Actual original source (read Nov 15 12:34:08 EST): checked synchronous
+    //checked synchronous
     // commit, same fail-loudly pattern as the staged-upload records.
     var lastSetupLinkHash: String?
         get() = prefs.getString("last_setup_link_hash", null)
         set(value) { check(prefs.edit().putString("last_setup_link_hash", value).commit()) }
 
-    // Historical local_id-keyed scheme (actual source read Nov 15 05:04:13 EST:
+    // Historical local_id-keyed scheme (actual source read :
     // filter by local_id, append non-null, null removes, synchronized on
     // stateLock) reconciled with this session's reviewed fail-closed durability
-    // and the I2 migration constraints: legacy records are normalized to stable
+    // and the migration constraints: legacy records are normalized to stable
     // content-derived identities (never index-derived, never merged), and a
     // malformed store blocks EVERY write including single-record removal so
     // existing records are never silently overwritten.
@@ -241,11 +241,11 @@ class Session(context: Context) {
     // DURABILITY (external review 2026-11-24): staged-record transitions gate
     // irreversible remote side effects, so they use checked synchronous commit(),
     // the same fail-loudly pattern as saveDecisionReview. A failed commit throws
-    // BEFORE the caller's network op (fail closed). NOTE (I2): commit()==false
+    // BEFORE the caller's network op (fail closed). NOTE: commit()==false
     // may still have advanced the in-memory map, so a throw here means the save
     // is UNKNOWN, not absent - callers must abort the network operation and let
     // server status govern any later resume.
-    // Process-wide uncertainty latch (I2): a failed commit may leave the
+    // Process-wide uncertainty latch: a failed commit may leave the
     // in-memory preference map ahead of disk, and any LATER save would persist
     // that unknown state. Once latched, ALL staged writes are blocked for the
     // life of the process - only a process restart (prefs reloaded from disk)
@@ -284,8 +284,8 @@ class Session(context: Context) {
         }
     }
 
-    // RECONSTRUCTED Nov 24: per-room composer drafts, exact historical Nov 11
-    // shapes (operator model-helper source attachment, parsed as data). Cleared
+    // RECONSTRUCTED: per-room composer drafts, exact historical 
+    // shapes (release evidence model-helper source attachment, parsed as data). Cleared
     // with the session; per-room keyed.
     fun composerDraft(roomId: String): String = prefs.getString("composer:" + roomId, "").orEmpty()
     fun saveComposerDraft(roomId: String, value: String) { prefs.edit().putString("composer:" + roomId, value).apply() }
@@ -297,7 +297,7 @@ class Session(context: Context) {
         else prefs.edit().putString(KEY_ANCHOR + roomId, eventId).apply()
     }
 
-    // RECONSTRUCTED Nov 23, 2026: FCM token fields; preference key names recovered
+    // RECONSTRUCTED: FCM token fields; preference key names recovered
     // from the exact private12 release build ("fcm_token", "fcm_registered").
     var fcmToken: String?
         get() = prefs.getString(KEY_FCM_TOKEN, null)
@@ -327,7 +327,7 @@ class Session(context: Context) {
             synchronized(renewalStates) { renewalStates.remove(key) }
         }
         @Volatile private var stagedStoreUnknown = false
-        // I2: the latch flag alone is not the boundary - check, store write and
+        // the latch flag alone is not the boundary - check, store write and
         // latch-set must serialize ACROSS instances (two Session objects could
         // otherwise both pass the check; one fails/latches, the other still
         // commits onto unknown state). The lock is companion-level, matching

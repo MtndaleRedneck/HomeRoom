@@ -64,7 +64,7 @@ class SetupScreen(context: Context) : Screen(context) {
             val check=checklist.checks.getValue(step)
             if(firstOpen<0 && check.state!="Passed")firstOpen=i
             // Progress strip segment: accent when passed, danger for the failed
-            // states (fp66c: a failed segment read the same as a waiting one),
+            // states,
             // dimmed accent for the step in flight, raised card color for the rest.
             val failedSeg=check.state=="Needs attention"||check.state=="Not confirmed"
             strip.addView(View(context).apply {

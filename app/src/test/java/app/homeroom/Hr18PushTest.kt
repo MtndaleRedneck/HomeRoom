@@ -77,7 +77,7 @@ class Hr18PushTest {
         assertTrue(PushTokenDeletion.busy)
         session.fcmToken="tok-new"
         PushRegistration.sync(scope(),session,api)
-        PushRegistration.register(scope(),session,api)   // the same entry onNewToken uses
+        PushRegistration.register(scope(),session,api) // the same entry onNewToken uses
         assertNull(server.takeRequest(400,TimeUnit.MILLISECONDS))
         held!!.invoke(true)
         assertFalse(PushTokenDeletion.busy)
@@ -147,7 +147,7 @@ class Hr18PushTest {
         PushRegistration.sync(scope(),session,api)
         assertNotNull(held)
         PushTokenDeletion.deleteTokenOp={done->done(true)}
-        PushTokenDeletion.request(app)           // a deletion starts and completes while the fetch is in flight
+        PushTokenDeletion.request(app) // a deletion starts and completes while the fetch is in flight
         held!!.invoke("tok-deleted-by-instance-wide-delete")
         assertNull("stale fetch result is not registered",server.takeRequest(400,TimeUnit.MILLISECONDS))
         app.getSharedPreferences("push_token_cleanup",android.content.Context.MODE_PRIVATE).edit().clear().commit()
@@ -178,7 +178,7 @@ class Hr18PushTest {
         PushTokenDeletion.retryOnStart(app)
         PushTokenDeletion.request(app)
         assertEquals(1,calls)
-        held!!.invoke(false)                       // failure releases the slot; a later retry may start a new attempt
+        held!!.invoke(false) // failure releases the slot; a later retry may start a new attempt
         PushTokenDeletion.retryOnStart(app)
         assertEquals(2,calls)
         held!!.invoke(true)

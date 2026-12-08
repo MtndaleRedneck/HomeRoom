@@ -129,7 +129,7 @@ class RoomsScreen(context: Context) : Screen(context) {
             }
             // Member dots + waiting / rule-to-review markers (existing roster data).
             val metaRow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-            // fp66: dots alone carried no names for screen readers. fp66c: the
+            // dots alone carried no names for screen readers. the
             // description sits on the dot group only, so the waiting / rule
             // text beside it still reads; blank display names fall back to id.
             val dots = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -153,7 +153,7 @@ class RoomsScreen(context: Context) : Screen(context) {
                     gravity = Gravity.CENTER
                     background = rounded(C.accent, dp(12).toFloat())
                     minWidth = dp(24); minHeight = dp(24)
-                    // fp66: the bare number carried meaning by color/position alone.
+                    // the bare number carried meaning by color/position alone.
                     contentDescription = room.unreadCount.toString() + " unread"
                 }
                 cell.addView(unread, LinearLayout.LayoutParams(-2, dp(24)).apply { leftMargin = dp(10) })

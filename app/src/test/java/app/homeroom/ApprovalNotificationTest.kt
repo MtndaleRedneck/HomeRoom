@@ -17,7 +17,7 @@ class ApprovalNotificationTest {
         ApprovalNotifications.show(ctx,mapOf("kind" to "rule_pending","rule_id" to "fixture-rule","version" to "1","room_id" to "fixture-room"))
         return (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).activeNotifications.first {it.tag=="approval:fixture-rule"}.notification
     }
-    // QUARANTINED recovered expectation (operator-supplied Nov11 recovery, not
+    // QUARANTINED recovered expectation (release evidence-supplied Nov11 recovery, not
     // owner-authenticated): expected notification-attached Reject/Approve
     // actions with setAuthenticationRequired on modern Android. TRUE private12
     // contradicts it: HomeRoomMessagingService's constant pool has only the
@@ -33,7 +33,7 @@ class ApprovalNotificationTest {
         assertTrue(actions[1].isAuthenticationRequired)
         assertTrue(actions[2].isAuthenticationRequired)
     }
-    // BINARY-TRUE shape (Nov 24 restoration): a single Review action on every
+    // BINARY-TRUE shape (restoration): a single Review action on every
     // SDK; decisions happen in-app behind the app lock.
     @Test @Config(sdk=[34]) fun modernAndroidReviewOnlyMatchesBinary() {
         assertEquals(listOf("Review"),notification().actions.map {it.title.toString()})

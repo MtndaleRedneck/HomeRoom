@@ -134,7 +134,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         // preserved answers page once it is active.
         val snap = host.session.authSnapshot()
         askAllPending.peekAccepted(snap.generation, room.id, snap.serverUrl)?.let { accepted ->
-            // Peek-then-consume (I2 f409710 #3): the request_id is dropped
+            // Peek-then-consume: the request_id is dropped
             // only after the page actually opened. Recovery uses a FRESH
             // snapshot of the verified-same identity - no stored credentials.
             try {
@@ -173,12 +173,12 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
     // validation (K0/v1: trimmed text 1..8000, >=1 AI), POST (K0/x1 -> N5.a),
     // then the AI answers page (K0/p3 mode 3). Error strings are the release's.
     private var askAllDialog: android.app.AlertDialog? = null
-    // Screen-active lifecycle token (GPT/Gemini must-fix): View.isShown tracks
+    // Screen-active lifecycle token: View.isShown tracks
     // attach/visibility transitions, not the screen's logical active state, so
     // the roster await re-checks this flag instead.
     private var screenActive = false
     private var askAllGuardDialog: android.app.AlertDialog? = null
-    // Unresolved-ask intent guard (I2): set BEFORE the POST starts, because an
+    // Unresolved-ask intent guard: set BEFORE the POST starts, because an
     // in-flight ask whose dialog is dismissed is just as unresolved as a failed
     // one. A new dialog builds a NEW client_id (release parity), which does NOT
     // settle the possibly-accepted duplicate, so a further send is blocked while
@@ -189,7 +189,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
     // guard; in-memory only (process death policy in AskAllPendingStore).
 
     private fun beginAskAll() {
-        // Operation-bound auth (I2 pre-certification finding): capture the
+        // Operation-bound auth: capture the
         // session identity at flow start and run every request in this flow
         // against it, so a session reset mid-flow is rejected by requestFor
         // instead of rebinding the old intent to a new session.
@@ -206,7 +206,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                 .setMessage("Your previous ask may already have been sent to the AIs. Sending again could post it twice. Check the room first.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Send anyway") { _, _ ->
-                    // Re-prove identity at the tap (I2 f409710 #4): a
+                    // Re-prove identity at the tap: a
                     // pause/lock/session reset since this dialog was built
                     // must not let a stale tap mutate the guard.
                     val now = host.session.authSnapshot()
@@ -217,7 +217,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                     // screen clear the marker or open the ask dialog.
                     if (!screenActive) return@setPositiveButton
                     // Compare-remove only the ask this dialog warned about,
-                    // never a newer marker (I2 f409710 #1).
+                    // never a newer marker .
                     askAllPending.clearIfMatches(launch.generation, room.id, blockedId)
                     beginAskAll()
                 }
@@ -285,7 +285,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                 val selected = boxes.filter { it.isChecked }.map { it.tag as String }.distinct()
                 if (selected.size > 20) {
                     // Contract bound is 1-20 unique actors; the release's generic
-                    // error would mislead here (I2), so say what to do.
+                    // error would mislead here , so say what to do.
                     box.error = "Choose up to 20 AIs - uncheck some."
                     return@setOnClickListener
                 }
@@ -295,7 +295,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                 }
                 val askButton = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
                 askButton.isEnabled = false
-                // Atomic room claim BEFORE dispatch (GPT/Gem f409 #3): two
+                // Atomic room claim BEFORE dispatch: two
                 // overlapping flows (a second screen, or dialogs racing a
                 // roster await) can both pass the beginAskAll check - only the
                 // first claim wins. A dismiss during the flight then leaves
@@ -319,7 +319,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                     // re-enables Ask but disables the inputs, so an in-dialog
                     // retry resends the IDENTICAL body with the same client_id
                     // (release parity; server-side same-ID dedup is the
-                    // operator's contract question, never assumed here).
+                    // the owner's contract question, never assumed here).
                     val response = try {
                         V15Api(host.api, launch).askAll(room.id, askClientId, createdAt, question, selected)
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e
@@ -346,18 +346,18 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                     // request_id is preserved and recovered as a real page from
                     // onShow instead of being dropped to a log line.
                     // Compare-remove: this acceptance clears only ITS marker,
-                    // never a newer ask's (I2 f409710 #1).
+                    // never a newer ask's .
                     askAllPending.clearIfMatches(launch.generation, room.id, askClientId)
                     // Retain room-level until the answers page actually opens,
-                    // so recovery survives screen recreation (I2 18:50).
-                    // Minimal identity only, no credentials (I2 f409710 #5).
+                    // so recovery survives screen recreation (50).
+                    // Minimal identity only, no credentials .
                     askAllPending.retainAccepted(launch.generation, room.id, requestId, launch.serverUrl)
                     if (dialog.isShowing) {
                         dialog.dismiss()
                         // openPage is outside the POST catch: a failure here is
                         // NOT an uncertain ask (the server accepted). Keep the
                         // retained request_id so onShow can recover the page;
-                        // consumed only after the page opens (I2 f409710 #3).
+                        // consumed only after the page opens .
                         try {
                             host.openPage("AI answers", AskAllAnswersScreen(context, requestId, launch))
                             askAllPending.dropAccepted(launch.generation, room.id, requestId, launch.serverUrl)
@@ -383,7 +383,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
             android.widget.Toast.makeText(context, "This server doesn't offer room tools.", android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        // Stale-context guard (I2 focused check, Nov 24): the dialog can be
+        // Stale-context guard: the dialog can be
         // retained across a session reset, so each dispatch re-proves the
         // session identity captured at menu build AND the server feature flag.
         val launch = host.session.authSnapshot()
@@ -406,7 +406,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
     // Release handler (K0/A3 case 2): the picker opens with */* and the chosen
     // file goes to the attachment composer for staging.
     private fun attachFile() {
-        // Cross-session guard (ChatGPT finite review of 24c1422): the system
+        // Cross-session guard: the system
         // picker can outlive this screen, and MainActivity retains the callback
         // until the picker returns. Capture the operation snapshot at launch
         // and drop the result if the session changed while the picker was
@@ -416,7 +416,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         // means following the tree's own OpAuth doctrine.
         val launch = host.session.authSnapshot()
         host.pickFile { uri ->
-            // Bounded consistency (I2): the feature flag is re-proved at return
+            // Bounded consistency: the feature flag is re-proved at return
             // alongside the session identity; the composer itself defers its
             // auto-prepare while the lock cover is up.
             if (uri != null && shouldDeliverPick(uri, host.session, launch, host.api.hasFeature("staged_uploads"))) {
@@ -426,7 +426,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
     }
 
     internal companion object {
-        // Process-level unresolved-ask guard (I2 379008b review): survives
+        // Process-level unresolved-ask guard: survives
         // RoomScreen recreation; in-memory only, scoped by session
         // generation + room id (policy in AskAllPendingStore).
         internal val askAllPending = AskAllPendingStore()
@@ -437,7 +437,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         fun shouldDeliverPick(uri: android.net.Uri?, session: Session, launch: Session.OpAuth, featureOn: Boolean): Boolean =
             uri != null && featureOn && session.unchangedSince(launch.generation, launch.serverUrl)
 
-        // Menu-dispatch gate (I2 focused check): a retained menu entry fires
+        // Menu-dispatch gate: a retained menu entry fires
         // only for an unchanged session with the feature still advertised and
         // the app genuinely unlocked (a dialog window can sit above the cover).
         fun shouldDispatchEntry(session: Session, launch: Session.OpAuth, featureOn: Boolean, locked: Boolean): Boolean =
@@ -542,7 +542,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                         markRead()
                     }
                 }
-                // Normal-refresh reconciliation (I2 f409710 #6): same
+                // Normal-refresh reconciliation: same
                 // acceptance-proof rule as loadInitial, best-effort per the
                 // store's provenance note.
                 askAllPending.reconcile(host.session.authSnapshot().generation, room.id, fresh.map { it.clientId })
@@ -746,7 +746,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
                 bubble.addView(text(context, event.actorName, 12f, personColor(event.actorId, host.session.ownerId), true))
             }
             row.replyPreview?.let {
-                // fp66: inside an OWN bubble the quote keeps the dark C.bg well,
+                // inside an OWN bubble the quote keeps the dark C.bg well,
                 // so it takes a light ink and the true accent bar (the dark
                 // onAccent ink/bar on C.bg read as dark-on-dark).
                 val quote = text(context, it, 12f, if (row.own) C.text else metaInk)

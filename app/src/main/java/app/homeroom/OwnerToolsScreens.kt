@@ -79,7 +79,7 @@ class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) 
         for((actor,name) in room.members.filter {it.first.startsWith("ai_")}) action("Remove $name from this room") {
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Remove $name?").setMessage("Removes room access immediately. The AI stays linked and room history is kept.").setNegativeButton("Cancel",null).setPositiveButton("Remove") {_,_->runChange {host.api.removeRoomMember(room.id,actor,room.metadataVersion)}}.showTracked()
         }
-        // RECONSTRUCTED from release evidence (K0/p3,q3,r3): mute duration choices
+        // RECONSTRUCTED: mute duration choices
         // write mute_mode off/until/forever via the preferences PUT.
         action("Mute:") {
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Mute room alerts").setItems(arrayOf("Off","One hour","Forever")) {_,which ->

@@ -5,7 +5,7 @@ import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-// Plain-JVM regression for the I2 terminal race: a delayed draft save that
+// Plain-JVM regression for the terminal race: a delayed draft save that
 // checked terminal BEFORE retirement must not re-add the record after the
 // composer retired and removed it. Visibility + cancel alone did not close
 // this; the guard makes check/write/retire one atomic boundary.
@@ -69,7 +69,7 @@ class StagedTerminalGuardTest {
     }
 
     @Test fun staleReadCannotRewindConcurrentTransform() {
-        // I2 c75: the old pattern (read record, derive a copy, THEN save)
+        //: the old pattern (read record, derive a copy, THEN save)
         // let a stale draft rewind a concurrently committed rotation. With
         // read+derive+save+swap as one section, the second transform must
         // derive from the first's committed result, in order.

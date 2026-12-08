@@ -25,7 +25,7 @@ class AppLock(private val host:MainActivity,private val unlocked:()->Unit) {
     private var authenticating=false
     private var enabling=false
     private var overlay:View?=null
-    // Capture-under-lock gate (I2, Nov 24): MainActivity blocks the nav
+    // Capture-under-lock gate: MainActivity blocks the nav
     // backdrop capture while the cover is up - the cover is a sibling overlay,
     // not part of the captured column.
     val coverShowing:Boolean get()=overlay!=null

@@ -8,7 +8,7 @@ class StagedUploadsScreen(context:Context):Screen(context) {
     override fun onShow() {
         body.removeAllViews()
         body.addCard(sectionCard(context).apply {addView(text(context,"Private copies let an interrupted upload resume. Server staging expires; a completed upload is not a sent message.",12f,C.muted))})
-        // Honest corruption state (I2): a damaged store shows no records but is
+        // Honest corruption state: a damaged store shows no records but is
         // PRESERVED - all writes and removals are blocked until it is repaired;
         // signing out erases it only as an explicit owner choice.
         if(host.session.stagedUploadsMalformed()) {

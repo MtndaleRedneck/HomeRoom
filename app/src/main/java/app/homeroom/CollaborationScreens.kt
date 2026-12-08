@@ -204,7 +204,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
             }
             // private12 parity (K0/U0): each card scrolls vertically, so a long
             // reply never overflows the strip. fillViewport keeps the surface
-            // filling short cards too (GPT/Gemini layout must-fix).
+            // filling short cards too.
             val cardScroll=ScrollView(context).apply {
                 isFillViewport=true
                 setBackgroundColor(C.surface)

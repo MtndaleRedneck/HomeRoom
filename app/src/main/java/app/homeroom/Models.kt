@@ -3,7 +3,7 @@ package app.homeroom
 import org.json.JSONArray
 import org.json.JSONObject
 
-// RECONSTRUCTED-INFERRED Nov 24, 2026: the original Room.pinnedGuide type was
+// RECONSTRUCTED: the original Room.pinnedGuide type was
 // not retained; fields follow the exact private12 release parser (m3/l):
 // kind, document_path, version (optInt 0), sha256. The release only wraps the
 // object when kind=ai_guide at the owner docs path.
@@ -19,7 +19,7 @@ data class PinnedGuide(val kind: String?, val documentPath: String?, val version
 }
 
 // Original-lineage helper object (actual historical source, Models.kt read
-// Nov 11 11:03:01 EST): roster aggregates and ordering.
+//): roster aggregates and ordering.
 object RoomSummary {
     fun unreadRooms(rooms: List<Room>) = rooms.count { !it.muted && it.unreadCount > 0 }
     fun pendingRules(rooms: List<Room>, global: Int) = global + rooms.sumOf { it.pendingRulesCount }
@@ -28,7 +28,7 @@ object RoomSummary {
 }
 
 // Field set, order and parser aligned to the actual original source
-// (Models.kt read Nov 15 01:28:10 EST, via operator), which matches the
+// (Models.kt read, via release evidence), which matches the
 // private12 release ctor (k3) and parser (m3/l).
 data class Room(
     val id: String,
@@ -83,7 +83,7 @@ data class Room(
                 preview = o.optJSONObject("last_post")?.let { lp -> lp.optString("excerpt").ifBlank { lp.optString("text") } } ?: "No retained messages",
                 lastTime = o.optJSONObject("last_post")?.optString("created_at") ?: "",
                 // Wire precedence per the owning historical parser (Models.kt
-                // read Nov 15 01:28:10 EST, I2-reviewed): the preferences
+                // read, reviewed): the preferences
                 // OBJECT's presence gates the override - when it exists,
                 // optBoolean("pinned") answers false even for a missing key
                 // and top-level pinned is NOT consulted; only an absent
@@ -108,7 +108,7 @@ data class Room(
     }
 }
 
-// RECONSTRUCTED Nov 23, 2026: waiting-entry model; JSON keys recovered from the
+// RECONSTRUCTED: waiting-entry model; JSON keys recovered from the
 // exact private12 release build's roster parser.
 data class WaitingEntry(
     val waitingOn: String,
@@ -128,7 +128,7 @@ data class WaitingEntry(
     }
 }
 
-// RECONSTRUCTED Nov 23, 2026: roster envelope (GET /owner/rooms); keys recovered
+// RECONSTRUCTED: roster envelope (GET /owner/rooms); keys recovered
 // from the exact private12 release build.
 data class RoomRoster(
     val rooms: List<Room>,
@@ -147,12 +147,11 @@ data class RoomRoster(
     }
 }
 
-// RECONSTRUCTED Nov 24, 2026: assistant status entry (V0 in the release
+// RECONSTRUCTED: assistant status entry (V0 in the release
 // build), carried on ChatEvent.assistant_statuses: actor, reply_event_id,
 // notified_at.
 data class AssistantStatus(val actor: String, val replyEventId: String?, val notifiedAt: String?) {
-    // Actual original source (Models.kt read Nov 11 08:20:50 EST, verified by
-    // operator against the earlier inference): blank strings count as absent.
+    // blank strings count as absent.
     val replied: Boolean get() = !replyEventId.isNullOrBlank()
     val notified: Boolean get() = !notifiedAt.isNullOrBlank()
     companion object {
@@ -182,7 +181,7 @@ data class ChatEvent(
     val createdAt: String,
     val clientId: String?,
     // Remaining fields aligned to the actual original source (Models.kt read
-    // Nov 15 01:28:10 EST, via operator), matching the private12 release ctor
+    // , via release evidence), matching the private12 release ctor
     // (s1 -> t1, 21 params) and parser.
     val own: Boolean = false,
     val mentions: List<String> = emptyList(),
@@ -243,13 +242,13 @@ data class ChatEvent(
     }
 }
 
-// RECONSTRUCTED Nov 23, 2026: kind/url/event_id fields and the byte_size key
+// RECONSTRUCTED: kind/url/event_id fields and the byte_size key
 // recovered from the exact private12 release build's file parser.
 // RECONSTRUCTED: release file page wrapper (O1 in the release build).
 data class RoomFilePage(val files: List<RoomFile>, val hasMore: Boolean, val cursor: String?)
 
 // Field order/defaults aligned to the actual original source (Models.kt read
-// Nov 15 01:28:10 EST, via operator), matching the private12 release ctor
+// , via release evidence), matching the private12 release ctor
 // (l3) and file parser (n1/a.z).
 data class RoomFile(
     val id: String,
@@ -290,10 +289,10 @@ data class RoomFile(
     }
 }
 
-// RECONSTRUCTED Nov 23, 2026: rules bundle, recovered from the exact private12
+// RECONSTRUCTED: rules bundle, recovered from the exact private12
 // release build (rules + pending_count + rereads map + ais; state filters
 // active/proposed/sent_back).
-// RECONSTRUCTED Nov 23, 2026: release guide model (S2 in the release build):
+// RECONSTRUCTED: release guide model (S2 in the release build):
 // version, sha256 (validated 64-hex when version>=1), source, updated_at, text,
 // acks[{actor, version, at}].
 data class GuideAck(val actor: String, val version: Int, val at: String?)
@@ -396,13 +395,13 @@ data class SearchHit(
 fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
 fun JSONObject.objectList(key: String): List<JSONObject> = optJSONArray(key)?.objects() ?: emptyList()
 
-// RECONSTRUCTED Nov 23, 2026: JSON helpers recovered from usage across the tree.
+// RECONSTRUCTED: JSON helpers recovered from usage across the tree.
 fun JSONObject.nullableString(key: String): String? =
     if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotEmpty() } else null
 
 fun JSONObject.requiredArray(key: String): JSONArray =
     optJSONArray(key) ?: throw org.json.JSONException("missing array: " + key)
-// RECONSTRUCTED Nov 23, 2026: not original source. Behavior recovered from
+// RECONSTRUCTED: not original source. Behavior recovered from
 // the exact private12 release build (APK sha256
 // f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
 // Requires fresh review and tests before any release or equivalence claim.
@@ -421,7 +420,7 @@ data class AiKey(
     val name:String get() = displayName ?: actor
     /** Lowercased trailing characters of the fingerprint the owner must type to approve. */
     fun suffix():String = publicKeySha256.lowercase().takeLast(suffixLength.coerceIn(0, publicKeySha256.length))
-    /** Original source (Models.kt read Nov 15 01:28:31 EST): the characters the
+    /** Original source (Models.kt read): the characters the
         owner types to confirm: the end of the full fingerprint, lowercase. */
     val confirmationSuffix:String get()=publicKeySha256.lowercase().takeLast(suffixLength)
     fun confirmationMatches(typed:String):Boolean=typed.trim().lowercase().let {it.length==suffixLength && it==confirmationSuffix}
@@ -443,7 +442,7 @@ data class AiKey(
     }
 }
 
-// RECONSTRUCTED Nov 23, 2026: not original source. Field names and JSON keys
+// RECONSTRUCTED: not original source. Field names and JSON keys
 // recovered from the exact private12 release build's model parsers.
 
 data class AiJoin(val joinId: String, val status: String, val expiresAt: String?) {

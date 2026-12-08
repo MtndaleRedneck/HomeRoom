@@ -151,7 +151,7 @@ class HomeRoomMessagingService : FirebaseMessagingService() {
         private const val KEY_SEEN = "seen_event_ids"
 
         /** Message notifications use the room id as the tag with this fixed
-         *  id, so distinct rooms can never collide. */
+         * id, so distinct rooms can never collide. */
         const val ID_MESSAGES = 1
         const val ID_SUMMARY = 2
 

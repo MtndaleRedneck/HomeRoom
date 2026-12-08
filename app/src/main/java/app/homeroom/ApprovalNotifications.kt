@@ -22,7 +22,7 @@ object ApprovalNotifications {
         val b=NotificationCompat.Builder(context,channel).setSmallIcon(R.drawable.ic_notification).setContentTitle(if(kind=="key_pending")"AI key needs review" else "Rule needs your decision").setContentText("Open HomeRoom to review the current details.").setContentIntent(open).setAutoCancel(true).setVisibility(PrivacyPrefs.visibility(context))
             .setPublicVersion(NotificationCompat.Builder(context,channel).setSmallIcon(R.drawable.ic_notification).setContentTitle("HomeRoom").setContentText("Review needed").build())
         // TRUE private12 (HomeRoomMessagingService constant pool + full resource
-        // table, Nov 24): the approval notification carries a single "Review"
+        // table,): the approval notification carries a single "Review"
         // action on every SDK - no Reject/Approve quick actions exist in the
         // binary. Decisions happen in-app behind the app lock; the receiver's
         // unlock gate below is the binary's enforcement point.

@@ -152,7 +152,7 @@ private fun JSONObject.digest(key:String)=str(key,64,64).also {require(it.matche
 private fun JSONObject.integer(key:String,min:Long,max:Long):Long {
     val n=get(key);require(n is Int || n is Long);return (n as Number).toLong().also {require(it in min..max)}
 }
-// RECONSTRUCTED Nov 23, 2026: recovered exactly from the exact private12
+// RECONSTRUCTED: recovered exactly from the exact private12
 // release build. isYesNo is the yes_no + exact Yes/No option pair check;
 // immutableSnapshot is the server-comparable snapshot object; discussionConfirmable
 // is the release's discussion-card validity check (yes_no, no action fields,

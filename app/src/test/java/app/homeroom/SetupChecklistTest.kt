@@ -107,7 +107,7 @@ class SetupChecklistTest {
     }
 
     @Test fun enroll401ClearsServerCheckingAndPreservesEndedSemantics()=runBlocking {
-        // Regression (fp66c/Gemini): a 401 from the enroll request itself is a
+        // Regression: a 401 from the enroll request itself is a
         // plain SessionEndedException, not an ApiException, so the status
         // branch never ran and SERVER stayed "Checking" forever (pre-existing
         // 1.8 gap). Ended ordering must stay: SIGN_IN Needs attention, ROOMS

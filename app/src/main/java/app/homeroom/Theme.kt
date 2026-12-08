@@ -3,7 +3,7 @@ package app.homeroom
 import android.content.Context
 
 /**
- * App theme (owner request Nov 25, 2026: "dark mode by default").
+ * App theme (owner request: "dark mode by default").
  * Fixed dark: the released 1.4 behavior and the owner's standing taste.
  * A Follow-phone or Light choice is deliberately NOT offered yet: several
  * palette values are dark-tuned, so a light appearance must be qualified on

@@ -12,7 +12,7 @@ import org.robolectric.annotation.GraphicsMode
 
 // Finite coverage for the AppLock pause correction (MainActivity.onPause now
 // calls appLock.onPause - previously never invoked) and the explicit
-// pause-block on the nav backdrop capture (I2, Nov 24): background re-arms
+// pause-block on the nav backdrop capture: background re-arms
 // the lock, a pending auth result suppresses the re-arm, a capture queued
 // before the pause never runs after it, and while paused (no cover, no
 // FLAG_SECURE) no new capture proceeds.

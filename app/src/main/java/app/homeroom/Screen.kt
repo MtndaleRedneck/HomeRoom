@@ -7,7 +7,7 @@ import android.widget.FrameLayout
 abstract class Screen(context: Context) : FrameLayout(context) {
     val host: MainActivity get() = context as MainActivity
 
-    // RECONSTRUCTED Nov 23, 2026: per-screen scope tied to the host scope, with a
+    // RECONSTRUCTED: per-screen scope tied to the host scope, with a
     // logging exception handler; recovered from the exact private12 release build.
     val screenScope: kotlinx.coroutines.CoroutineScope = kotlinx.coroutines.CoroutineScope(
         host.scope.coroutineContext + kotlinx.coroutines.CoroutineExceptionHandler { _, t ->

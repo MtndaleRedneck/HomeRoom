@@ -121,7 +121,7 @@ class SessionCommitFaultTest {
     }
 
     @Test fun retryAfterFailedSaveIsBlockedUntilRestart() {
-        // DESIGN CHANGE (Nov 24, I2 latch review): an unconfirmed commit latches
+        // DESIGN CHANGE (latch review): an unconfirmed commit latches
         // the staged store UNKNOWN and blocks ALL later writes for the life of
         // the process - the old "retry heals" expectation is superseded,
         // because a later save could persist the unknown state. A "restart"
@@ -161,7 +161,7 @@ class SessionCommitFaultTest {
 
     @org.junit.Ignore("QUARANTINED contradicts the verified binary: K0/V4.s throws CancellationException(\"Session changed\") on a stale generation - this test's silent-drop expectation predates the 9e09ce9 throw-on-stale restoration; the no-land property is pinned by characterization_staleGenerationWriteThrowsAndDoesNotLand below")
     @Test fun staleGenerationCannotWriteAfterClear() {
-        // Generation-guard semantics behind the new shared stateLock (I2
+        // Generation-guard semantics behind the new shared stateLock (
         // sign-out race finding). Sequential: discriminates the guard, not the
         // scheduling race itself - the synchronized(stateLock) boundary in
         // Session is what closes check-then-clear-then-write interleavings.
@@ -184,7 +184,7 @@ class SessionCommitFaultTest {
         val session = freshSession().also { it.clear() }
         val stale = session.generation
         session.clear()
-        // The throw is REQUIRED (I2 interim review): asserting only inside
+        // The throw is REQUIRED: asserting only inside
         // catch would let a silent no-op pass without proving the throw.
         var wrote = false
         val e1 = assertThrows(kotlinx.coroutines.CancellationException::class.java) {
@@ -205,7 +205,7 @@ class SessionCommitFaultTest {
     }
 
     @Test fun responseCookieFromDeadGenerationDropped() {
-        // Operation-generation boundary (I2 recheck): a response whose request
+        // Operation-generation boundary: a response whose request
         // started before sign-out must not persist its cookie afterwards.
         val session = freshSession().also { it.clear() }
         val opGen = session.generation
@@ -232,7 +232,7 @@ class SessionCommitFaultTest {
     }
 
     @Test fun staleTeardownCannotWipeNewSessionAndTeardownInvalidatesInflight() {
-        // I2 teardown gap: an unattributed cookie clear let an in-flight
+        // teardown gap: an unattributed cookie clear let an in-flight
         // still-current response restore credentials; a stale response's 401
         // could also tear down a NEW session.
         val session = freshSession().also { it.clear() }
