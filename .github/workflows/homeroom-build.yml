@@ -684,7 +684,7 @@ jobs:
             python3 ci/anr-guard.py --check i-files-populated || exit 1
             adb shell input tap 792 2242
             sleep 4
-            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml > ui-dump-nav-settings.xml; { grep -o 'text="Settings"' ui-dump-nav-settings.xml | awk 'END{exit NR<1}'; } && grep -qF 'text="Connected to ' ui-dump-nav-settings.xml || { echo "Settings screen not on screen after nav tap"; adb exec-out screencap -p > i-nav-settings-missing.png; exit 1; }
+            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml > ui-dump-nav-settings.xml; { grep -o 'text="Settings"' ui-dump-nav-settings.xml | awk 'END{exit NR<1}'; } && grep -qF 'text="Connection and features"' ui-dump-nav-settings.xml || { echo "Settings screen not on screen after nav tap"; adb exec-out screencap -p > i-nav-settings-missing.png; exit 1; }
             sh ci/settings-tap.sh "Send feedback, report a bug, or suggest a feature"
             sleep 4
             python3 ci/anr-guard.py i-feedback-empty || exit 1
@@ -718,7 +718,7 @@ jobs:
             python3 ci/anr-guard.py --check i-feedback-large || { $R; exit 1; }
             adb shell input keyevent KEYCODE_BACK
             sleep 3
-            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml > ui-dump-large-restored.xml; { grep -o 'text="Settings"' ui-dump-large-restored.xml | awk 'END{exit NR<1}'; } && grep -qF 'text="Connected to ' ui-dump-large-restored.xml || { echo "Settings not under the restored Feedback page"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
+            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml > ui-dump-large-restored.xml; { grep -o 'text="Settings"' ui-dump-large-restored.xml | awk 'END{exit NR<1}'; } && grep -qF 'text="Connection and features"' ui-dump-large-restored.xml || { echo "Settings not under the restored Feedback page"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
             python3 ci/anr-guard.py i-settings-large || { $R; exit 1; }
             adb exec-out screencap -p > i-settings-large.png
             python3 ci/anr-guard.py --check i-settings-large || { $R; exit 1; }
