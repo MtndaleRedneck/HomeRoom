@@ -37,7 +37,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
     private val composeInput: EditText
     private val sendButton: ImageButton
     private val replyBanner: LinearLayout
-    private val replyText = text(context, "", 13f, C.muted)
+    private val replyText = text(context, "", 12f, C.muted)
     private var replyTarget: ChatEvent? = null
 
     private var newestCursor: String? = null

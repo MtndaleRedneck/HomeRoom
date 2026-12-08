@@ -77,13 +77,15 @@ class MainActivity : AppCompatActivity() {
 
         header = LinearLayout(this).apply {
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(4), 0, dp(4), 0)
+            // Design file shared header row: 16dp sides, 12dp top, 48dp row, 8dp bottom. Shown only on sub-pages and in a room (the four tabs have no top bar).
+            setPadding(dp(16), dp(12), dp(16), dp(8))
             setBackgroundColor(C.bg)
         }
         headerBack = iconButton(this, R.drawable.ic_arrow_back, C.text, "Back") { onBackPressedDispatcher.onBackPressed() }
+        headerBack.background = rounded(0xff232328.toInt(), 10.67f * resources.displayMetrics.density)
         headerTitle = android.widget.TextView(this).apply {
             textSize = 20f
-            setPadding(dp(12), 0, 0, 0)
+            setPadding(0, 0, 0, 0)
             setTextColor(C.text)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         }
@@ -92,8 +94,8 @@ class MainActivity : AppCompatActivity() {
         // otherwise push a Search route scoped to the displayed room.
         headerSearch = android.widget.ImageButton(this).apply {
             setImageResource(R.drawable.ic_search)
-            setColorFilter(C.muted)
-            setBackgroundColor(Color.TRANSPARENT)
+            setColorFilter(C.text)
+            background = rounded(0xff232328.toInt(), 10.67f * resources.displayMetrics.density)
             contentDescription = "Search messages"
             setOnClickListener {
                 if (currentTab == R.id.nav_files && roomScreen == null && currentPage == null) {
@@ -103,16 +105,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        header.addView(headerBack, LinearLayout.LayoutParams(dp(48), dp(48)))
+        header.addView(headerBack, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(8) })
         // 1.9: in a room, the title carries a small
         // member-dots row beneath it (existing Room.members data only).
-        headerMeta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(dp(12), 0, 0, 0); visibility = View.GONE }
+        headerMeta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0); visibility = View.GONE }
         val titleWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL }
         titleWrap.addView(headerTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         titleWrap.addView(headerMeta, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         header.addView(titleWrap, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
-        header.addView(headerSearch, LinearLayout.LayoutParams(dp(48), dp(48)))
-        column.addView(header, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(56)))
+        header.addView(headerSearch, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(8) })
+        column.addView(header, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
 
         content = FrameLayout(this)
         column.addView(content, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
@@ -458,6 +460,12 @@ class MainActivity : AppCompatActivity() {
         pending.forEach { runCatching { it() } }
     }
 
+    /** The shared header row shows only where there is a Back button (sub-pages and rooms); the four tabs have none. */
+    private fun syncHeader() {
+        if (!::header.isInitialized) return
+        header.visibility = if (headerBack.visibility == View.VISIBLE) View.VISIBLE else View.GONE
+    }
+
     fun openPage(title: String, screen: Screen) {
         val current = content.getChildAt(0) as? Screen
         if (current != null) {
@@ -472,6 +480,7 @@ class MainActivity : AppCompatActivity() {
         headerBack.visibility = View.VISIBLE
         headerSearch.visibility = View.GONE
         setHeaderMeta(null)
+        syncHeader()
         setNavVisible(View.GONE)
         screen.onShow()
     }
@@ -506,6 +515,7 @@ class MainActivity : AppCompatActivity() {
         headerBack.visibility = state.backVisible
         headerSearch.visibility = state.searchVisible
         setNavVisible(state.navVisible)
+        syncHeader()
         state.screen.onShow()
         return true
     }
@@ -623,6 +633,7 @@ class MainActivity : AppCompatActivity() {
         // files tabs only; the title is the app name on the rooms tab.
         headerSearch.visibility = if (id == R.id.nav_chats || id == R.id.nav_files) View.VISIBLE else View.GONE
         setHeaderMeta(null)
+        syncHeader()
         headerTitle.text = when (id) {
             R.id.nav_files -> "Files"
             R.id.nav_rules -> "Rules"
@@ -661,6 +672,7 @@ class MainActivity : AppCompatActivity() {
         headerBack.visibility = View.VISIBLE
         headerTitle.text = room.name
         setHeaderMeta(room)
+        syncHeader()
         // Release: the header search stays visible in a room, scoped to it.
         headerSearch.visibility = View.VISIBLE
         setNavVisible(View.GONE)

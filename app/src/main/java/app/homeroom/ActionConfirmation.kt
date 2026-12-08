@@ -27,10 +27,10 @@ internal object ActionConfirmation {
             // dividers. Every field and its wording stay byte-identical to 1.8;
             // only the container and spacing changed.
             addView(text(host,"Exact details",12f,C.muted,true).apply {setAllCaps(true);letterSpacing=0.08f},LinearLayout.LayoutParams(-1,-2).apply {topMargin=host.dp(14);bottomMargin=host.dp(6);leftMargin=host.dp(4)})
-            val detailsCard=column(host).apply { background=rounded(C.surface,host.dp(16).toFloat());setPadding(host.dp(16),host.dp(4),host.dp(16),host.dp(4)) }
+            val detailsCard=column(host).apply { background=cardFill(host,20);setPadding(host.dp(16),host.dp(4),host.dp(16),host.dp(4)) }
             details.fields.forEachIndexed { index,(label,value) ->
                 if(index>0) detailsCard.addView(divider(host))
-                detailsCard.addView(text(host,label,13f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=host.dp(10)})
+                detailsCard.addView(text(host,label,12f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=host.dp(10)})
                 detailsCard.addView(text(host,value,15.5f,C.text).apply {setTextIsSelectable(true)},LinearLayout.LayoutParams(-1,-2).apply {topMargin=host.dp(2);bottomMargin=host.dp(10)})
             }
             addView(detailsCard)

@@ -18,7 +18,7 @@ class ProfileScreen(context:Context):Screen(context) {
     private var loaded=false
     private var shownName=""
     private var typedName:String?=null
-    init {body.setPadding(dp(16),dp(12),dp(16),dp(24));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
+    init {body.setPadding(dp(16),0,dp(16),dp(16));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {
         shownName=host.session.ownerName ?: ""
         render()
@@ -31,7 +31,7 @@ class ProfileScreen(context:Context):Screen(context) {
     override fun onAccentChanged() {render()}
     private fun render() {
         body.removeAllViews()
-        val card=column(context).apply {background=rounded(C.surface,dp(20).toFloat());setPadding(dp(16),dp(16),dp(16),dp(16))}
+        val card=column(context).apply {background=cardFill(context,20);setPadding(dp(16),dp(16),dp(16),dp(16))}
         // 1.9: square avatar tile with a camera badge
         // on the corner; name field is a pill. Wording kept from 1.8.
         val picWrap=android.widget.FrameLayout(context)
@@ -48,9 +48,9 @@ class ProfileScreen(context:Context):Screen(context) {
         card.addView(picWrap,LinearLayout.LayoutParams(dp(100),dp(100)).apply {gravity=Gravity.CENTER_HORIZONTAL})
         card.addView(text(context,"Change picture",14f,C.accentText,true).apply {gravity=Gravity.CENTER;setPadding(0,dp(12),0,dp(4));setOnClickListener {host.pickImage {uri -> if(uri!=null) setPicture(uri)}}},LinearLayout.LayoutParams(-1,-2))
         if(OwnerProfileState.avatar!=null) card.addView(text(context,"Remove picture",13.5f,C.danger,true).apply {gravity=Gravity.CENTER;setPadding(0,dp(8),0,dp(4));setOnClickListener {setPicture(null)}},LinearLayout.LayoutParams(-1,-2))
-        card.addView(text(context,"Name",13f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(16)})
+        card.addView(text(context,"Name",12f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(16)})
         val name=input(context,"Your name").apply {
-            background=rounded(C.surfaceAlt,dp(24).toFloat());setPadding(dp(16),dp(10),dp(16),dp(10));setText(typedName ?: shownName);maxLines=1
+            styleField(this,14);setText(typedName ?: shownName);maxLines=1
             addTextChangedListener(object:android.text.TextWatcher {
                 override fun beforeTextChanged(s:CharSequence?,a:Int,b:Int,d:Int) {}
                 override fun onTextChanged(s:CharSequence?,a:Int,b:Int,d:Int) {}
@@ -58,7 +58,7 @@ class ProfileScreen(context:Context):Screen(context) {
             })
         }
         card.addView(name,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
-        card.addView(text(context,"This is the name your AIs and rooms show for you. It doesn't change how you sign in.",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
+        card.addView(text(context,"This is the name your AIs and rooms show for you. It doesn't change how you sign in.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
         card.addStacked(button(context,"Save name",true) {saveName(name.text.toString())},LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(12)})
         body.addView(card,LinearLayout.LayoutParams(-1,-2))
     }
