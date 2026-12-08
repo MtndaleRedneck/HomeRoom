@@ -149,7 +149,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         if (events.isEmpty()) loadInitial() else positionAtAnchor(force = true)
     }
 
-    // private12 parity (K0/e4 menu labels in release order, K0/A3 handlers):
+    // Release parity (K0/e4 menu labels in release order, K0/A3 handlers):
     // each entry is listed only while the connected server advertises the
     // matching feature flag (ApiClient.hasFeature, fed by /owner/instance).
     private fun roomToolEntries(): List<Triple<String, String, () -> Unit>> {
@@ -167,7 +167,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         roomToolsButton?.visibility = if (roomToolEntries().isEmpty()) View.GONE else View.VISIBLE
     }
 
-    // private12 parity: ask-all flow recovered from the exact release build -
+    // Release parity: ask-all flow from the release build -
     // roster gate (K0/w1: GET /owner/ais, room members filtered to roster),
     // dialog (m3/d.L: title, hint, per-AI checkboxes default-checked, caption),
     // validation (K0/v1: trimmed text 1..8000, >=1 AI), POST (K0/x1 -> N5.a),
@@ -412,7 +412,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
         // and drop the result if the session changed while the picker was
         // open - otherwise AttachmentComposer would pair the old room with
         // the NEW session's auth snapshot taken at its construction. The
-        // session-generation mechanism is reconstruction-side, so parity here
+        // Session-generation mechanism is local to this tree, so parity here
         // means following the tree's own OpAuth doctrine.
         val launch = host.session.authSnapshot()
         host.pickFile { uri ->
@@ -782,7 +782,7 @@ class RoomScreen(context: Context, private val room: Room) : Screen(context) {
             }
 
             event.decisionId?.let { did ->
-                // private12 parity (K0/N3:815-830): decision-linked messages get
+                // Release parity (K0/N3:815-830): decision-linked messages get
                 // a "Review decision" entry under the bubble that opens the
                 // decision screen. 1.9: card styling, SAME label and target (the
                 // CI interaction taps this text verbatim).

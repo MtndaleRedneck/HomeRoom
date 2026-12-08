@@ -12,7 +12,7 @@ import org.json.JSONArray
 /** Immutable wire bodies are committed before any network send. */
 internal class Outbox(private val session:Session) {
     fun entries():List<JSONObject> = session.outboxData()?.let {JSONArray(it).objects()} ?: emptyList()
-    // Exact release (private12 K0/P2.d -> V4.s): every queue write runs inside
+    // Exact release (release K0/P2.d -> V4.s): every queue write runs inside
     // the session generation captured at outbox creation; a dead generation's
     // write throws CancellationException("Session changed"), never lands.
     private val generation=session.generation

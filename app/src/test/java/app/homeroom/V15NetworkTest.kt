@@ -25,8 +25,8 @@ class V15NetworkTest {
         try {test(server,session,api)}finally {server.shutdown();session.clear()}
     }
     private fun bootstrap(server:MockWebServer) {server.enqueue(MockResponse().setBody("""{"csrf":"csrf","session_id":"session"}"""))}
-    // UNVERIFIED RECOVERED CONTRACT (release evidence-supplied Nov11 revision-archive
-    // recovery, not owner-authenticated): asserts a route-specific rejection of
+    // UNVERIFIED CONTRACT (release evidence-supplied revision-archive,
+    // not owner-authenticated): asserts a route-specific rejection of
     // Set-Cookie on held /owner/updates polls. The 1.5-era backend source that
     // served that route is absent from every accessible tree (release evidence bounded
     // host/archive/repo search Nov24; TestLab archive has no backend source),
@@ -37,7 +37,7 @@ class V15NetworkTest {
     // evidence until 1.5-era backend source or an owner decision resolves it.
     // The security coverage the current guards DO provide is pinned actively in
     // heldPollRejectsStaleGenerationCookie below.
-    @Ignore("QUARANTINED unresolved historical contract: recovered route-exclusion expectation, 1.5-era backend source unavailable, current frozen policy is origin+generation acceptance on all routes; not an implementation bug, not a proven defect")
+    @Ignore("QUARANTINED unresolved historical contract: historical route-exclusion expectation, 1.5-era backend source unavailable, current frozen policy is origin+generation acceptance on all routes; not an implementation bug, not a proven defect")
     @Test fun heldResponsesCannotRotateCredentials()=fixture {server,session,api->
         bootstrap(server)
         server.enqueue(MockResponse().setBody("""{"changes":[],"next_cursor":"watermark","has_more":false}""").addHeader("Set-Cookie","__Host-homeroom=attacker; Path=/; Secure; HttpOnly"))

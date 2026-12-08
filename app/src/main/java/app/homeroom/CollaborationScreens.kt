@@ -171,7 +171,7 @@ class TeamScreen(context:Context):Screen(context) {
         }
     }
 }
-// private12 parity (K0/p3 mode 3 + K0/U0): the "AI answers" page after an
+// Release parity (K0/p3 mode 3 + K0/U0): the "AI answers" page after an
 // ask-all. GET /owner/requests/<id> ONCE per page instance (release f1915o
 // gate; re-showing does NOT refetch, retry happens via the error card - this
 // is not a poll loop), one 300dp card per target in a horizontal strip:
@@ -202,7 +202,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
                 setPadding(dp(12),dp(12),dp(12),dp(12))
                 setBackgroundColor(C.surface)
             }
-            // private12 parity (K0/U0): each card scrolls vertically, so a long
+            // Release parity (K0/U0): each card scrolls vertically, so a long
             // reply never overflows the strip. fillViewport keeps the surface
             // filling short cards too.
             val cardScroll=ScrollView(context).apply {
@@ -229,7 +229,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
                             if(gen!=generation) return@launch
                             val event=host.api.event(eventId,launch).getJSONObject("event")
                             if(gen!=generation) return@launch
-                            // private12 guard (K0/U0): only render a reply whose
+                            // Release guard (K0/U0): only render a reply whose
                             // actor matches the target and whose request ref is
                             // this ask; a mismatched reply is removed, not left
                             // as an indefinite loading placeholder.

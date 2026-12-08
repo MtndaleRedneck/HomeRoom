@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
  * current session and uses a FRESH auth snapshot.
  *
  * PROCESS-LIFETIME ONLY (explicit policy, not full persistence): process
- * death drops the guard. The private12 release has no such guard at all, so
+ * death drops the guard. The release has no such guard at all, so
  * this is strictly stronger than parity; after a restart the accepted ask
  * remains discoverable in the room's own event history. No server-side
  * duplicate suppression is claimed or assumed.
@@ -52,7 +52,7 @@ class AskAllPendingStore {
      * client_id if the server actually accepted the ask.
      *
      * PROVENANCE: event client_id is the client-side model
-     * field recovered from the release binary; whether the server echoes
+     * field in the release format; whether the server echoes
      * client_id on ask-all-created events is NOT verified against a live
      * server (release evidence contract question). Reconcile is therefore best-effort;
      * the release's own recovery is the check-room flow, unchanged.

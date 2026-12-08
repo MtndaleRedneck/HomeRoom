@@ -25,6 +25,8 @@ class RoomsScreen(context: Context) : Screen(context) {
 
     init {
         val root = column(context)
+        // TalkBack heading node for the tab root (the tabs have no top bar).
+        root.addView(tabHeading(context, "HomeRoom"), LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 1))
         refresh = SwipeRefreshLayout(context).apply {
             setColorSchemeColors(C.accent)
             setProgressBackgroundColorSchemeColor(C.surface)

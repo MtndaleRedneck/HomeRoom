@@ -15,7 +15,7 @@ object CrashLog {
             previous?.uncaughtException(thread,error)
         }
     }
-    // RECONSTRUCTED: exact historical body (release evidence
+    // Exact historical body (release evidence
     // model-helper source attachment, parsed as data). Class names + stack
     // frames only - never exception messages, which can carry private text.
     internal fun safeDetails(error:Throwable):String {

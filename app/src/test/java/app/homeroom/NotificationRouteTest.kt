@@ -10,7 +10,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// Notification-tap route contract (exact private12 decompile, MainActivity.J
+// Notification-tap route contract (exact release source, MainActivity.J
 // ROOM_ID block): tapping a room notification unwinds to the Chats tab root
 // and opens the room on top of it, so Back returns to Chats - never to a
 // stale room or page. An uncached room stays pending until the rooms cache

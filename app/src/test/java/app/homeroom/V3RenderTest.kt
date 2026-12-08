@@ -50,7 +50,7 @@ class V3RenderTest {
         (field(a,"headerBack").get(a) as View).visibility=if(headerShown)View.VISIBLE else View.GONE
         (field(a,"headerSearch").get(a) as View).visibility=if(chat)View.VISIBLE else View.GONE
         (field(a,"headerMeta").get(a) as View).visibility=View.GONE
-        // Drive the ACTUAL production nav (GlassNav, the restored release
+        // Drive the ACTUAL production nav (GlassNav, the release
         // layout). selectedItemId is set via the field so the choose callback
         // does not fire and clobber the screen under render.
         val nav=field(a,"nav").get(a) as GlassNav

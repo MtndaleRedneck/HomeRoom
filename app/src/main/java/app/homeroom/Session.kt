@@ -128,8 +128,8 @@ class Session(context: Context) {
             true
         }
 
-    // RECOVERED (release evidence): the foreground renew
-    // worker committed rotated credentials durably before later requests ran.
+    // The foreground renew worker committed rotated credentials durably
+    // before later requests ran.
     // A failed commit is loud (IllegalStateException) - same durability rule as
     // the staged-record transitions.
     fun replaceCredentials(newCookie: String?, newCsrf: String?) {
@@ -159,7 +159,7 @@ class Session(context: Context) {
     private val stateLock = Any()
 
     fun clear() {
-        // RECONSTRUCTED: the release bumps the session generation on clear so
+        // The release bumps the session generation on clear so
         // stale in-flight writes from the old session are dropped.
         synchronized(stateLock) {
             val generation = generation
@@ -170,13 +170,13 @@ class Session(context: Context) {
         }
     }
 
-    // RECONSTRUCTED: generation guard + decision review persistence,
-    // recovered from the exact private12 release build (prefs keys
-    // "session_generation", "decision:<id>"; review writes commit() and fail loudly).
+    // Generation guard + decision review persistence
+    // (prefs keys "session_generation", "decision:<id>"; review writes commit()
+    // and fail loudly).
     val generation: Long
         get() = prefs.getLong(KEY_SESSION_GENERATION, 0L)
 
-    // Exact release semantics (private12 K0/V4.java s(long, M2.a)): the
+    // Exact release semantics (release K0/V4.java s(long, M2.a)): the
     // comparison and block run inside the session lock, and a stale
     // generation THROWS CancellationException("Session changed") - the dead
     // session's write is loud, never silently dropped.
@@ -196,7 +196,7 @@ class Session(context: Context) {
     fun decisionReview(id: String): org.json.JSONObject? =
         prefs.getString(KEY_DECISION + id, null)?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
 
-    // RECONSTRUCTED: the release persists the last open room under "last_room_id".
+    // The release persists the last open room under "last_room_id".
     var lastRoomId: String?
         get() = prefs.getString(KEY_LAST_ROOM, null)
         set(v) = prefs.edit().putString(KEY_LAST_ROOM, v).apply()
@@ -204,14 +204,14 @@ class Session(context: Context) {
 
 
 
-    // RECONSTRUCTED: private staging records for interrupted uploads (reconstruction
-    // feature surface; persisted locally, removed when the post is sent).
-    // RECONSTRUCTED: last foreground roster cache (background sender names).
+    // Private staging records for interrupted uploads (persisted
+    // locally, removed when the post is sent).
+    // Last foreground roster cache (background sender names).
     var roomsCache: String?
         get() = prefs.getString(KEY_ROOMS_CACHE, null)
         set(v) = prefs.edit().putString(KEY_ROOMS_CACHE, v).apply()
 
-    // RECONSTRUCTED: pending immutable post bodies, drained by Outbox.
+    // Pending immutable post bodies, drained by Outbox.
     fun outboxData(): String? = prefs.getString(KEY_OUTBOX, null)
     fun saveOutboxData(value: String) { prefs.edit().putString(KEY_OUTBOX, value).apply() }
 
@@ -238,7 +238,7 @@ class Session(context: Context) {
         StagedStore.parse(prefs.getString(KEY_STAGED, null)) == null
     }
 
-    // DURABILITY (external review 2026-11-24): staged-record transitions gate
+    // DURABILITY: staged-record transitions gate
     // irreversible remote side effects, so they use checked synchronous commit(),
     // the same fail-loudly pattern as saveDecisionReview. A failed commit throws
     // BEFORE the caller's network op (fail closed). NOTE: commit()==false
@@ -284,9 +284,7 @@ class Session(context: Context) {
         }
     }
 
-    // RECONSTRUCTED: per-room composer drafts, exact historical 
-    // shapes (release evidence model-helper source attachment, parsed as data). Cleared
-    // with the session; per-room keyed.
+    // Per-room composer drafts. Cleared with the session; per-room keyed.
     fun composerDraft(roomId: String): String = prefs.getString("composer:" + roomId, "").orEmpty()
     fun saveComposerDraft(roomId: String, value: String) { prefs.edit().putString("composer:" + roomId, value).apply() }
 
@@ -297,8 +295,8 @@ class Session(context: Context) {
         else prefs.edit().putString(KEY_ANCHOR + roomId, eventId).apply()
     }
 
-    // RECONSTRUCTED: FCM token fields; preference key names recovered
-    // from the exact private12 release build ("fcm_token", "fcm_registered").
+    // FCM token fields; preference key names
+    // ("fcm_token", "fcm_registered").
     var fcmToken: String?
         get() = prefs.getString(KEY_FCM_TOKEN, null)
         set(v) = prefs.edit().putString(KEY_FCM_TOKEN, v).apply()

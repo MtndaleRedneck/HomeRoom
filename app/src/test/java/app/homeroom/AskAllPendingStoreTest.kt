@@ -27,8 +27,8 @@ class AskAllPendingStoreTest {
 
     @Test fun competingClaimsOnlyFirstWins() {
         val s = AskAllPendingStore()
-        // Two dialogs/screens both passed the beginAskAll check (GPT/Gem
-        // f409 #3): the second claim with a DIFFERENT client_id loses and
+        // Two dialogs/screens both passed the beginAskAll check:
+        // the second claim with a DIFFERENT client_id loses and
         // the original marker is never overwritten.
         assertTrue(s.claim(7L, "room1", "cid-A"))
         assertFalse(s.claim(7L, "room1", "cid-B"))

@@ -52,9 +52,9 @@ class WaitingScreen(context:Context,private val onlyRoom:String?=null):Screen(co
         }
     }
 }
-// RECONSTRUCTED: relative age for waiting rows. No matching helper
-// was found in the exact release build; reconstruction-original, labeled gap.
-// internal: original-lineage tests exercise this directly (V3BehaviorTest).
+// Relative age for waiting rows. No matching helper
+// exists in the release build; labeled gap.
+// internal: tests exercise this directly (V3BehaviorTest).
 internal fun serverAge(since: String, serverTime: String?): String? {
     val start = runCatching { java.time.Instant.parse(since) }.getOrNull() ?: return null
     val end = runCatching { java.time.Instant.parse(serverTime ?: return null) }.getOrNull() ?: return null

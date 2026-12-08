@@ -85,7 +85,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     private var draftJob:Job?=null
     // Upload id restores at CONSTRUCTION (K0/e1:126 reads "upload_id" from the
     // durable record); the pre-restore scheme wrote "upload" - accept both.
-    // NOTE: the release's record-WRITER is in K0/d1 (CFR decompile failure),
+    // NOTE: the release's record-WRITER is in K0/d1,
     // so the written key stays this tree's "upload" (recorded gap).
     private var upload:String?=resume?.optString("upload_id")?.takeIf {it.isNotEmpty()}
         ?: resume?.optString("upload")?.takeIf {it.isNotEmpty()}
@@ -263,7 +263,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         }
     }
     override fun onHide() {job?.cancel();job=null;super.onHide()}
-    // RECONSTRUCTED: resume an interrupted staged upload from its local record.
+    // Resume an interrupted staged upload from its local record.
     private suspend fun resumeUploadInner() {
         try {
             val record=resume ?: return

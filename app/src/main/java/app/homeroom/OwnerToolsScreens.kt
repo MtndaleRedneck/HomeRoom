@@ -79,7 +79,7 @@ class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) 
         for((actor,name) in room.members.filter {it.first.startsWith("ai_")}) action("Remove $name from this room") {
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Remove $name?").setMessage("Removes room access immediately. The AI stays linked and room history is kept.").setNegativeButton("Cancel",null).setPositiveButton("Remove") {_,_->runChange {host.api.removeRoomMember(room.id,actor,room.metadataVersion)}}.showTracked()
         }
-        // RECONSTRUCTED: mute duration choices
+        // Mute duration choices
         // write mute_mode off/until/forever via the preferences PUT.
         action("Mute:") {
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Mute room alerts").setItems(arrayOf("Off","One hour","Forever")) {_,which ->
@@ -93,7 +93,7 @@ class RoomSettingsScreen(context:Context,private var room:Room):Screen(context) 
             }.showTracked()
         }
         action(if(room.archived)"Unarchive for everyone" else "Archive for everyone") {
-            // RECONSTRUCTED: release copy (K0/q3) - archive is shared, stops new posts, keeps history.
+            // Release copy (K0/q3) - archive is shared, stops new posts, keeps history.
             AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle(if(room.archived)"Unarchive for everyone?" else "Archive for everyone?").setMessage(if(room.archived)"Allows new posts again; keeps history." else "Stops new posts; keeps history.").setNegativeButton("Cancel",null).setPositiveButton("Confirm") {_,_->mutate("archive",JSONObject().put("archived",!room.archived))}.showTracked()
         }
         action("Export retained room history") {export()}

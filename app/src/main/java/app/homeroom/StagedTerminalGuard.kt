@@ -1,6 +1,6 @@
 package app.homeroom
 
-// RECONSTRUCTED: terminal/retirement boundary for staged uploads.
+// Terminal/retirement boundary for staged uploads.
 // review finding: visibility + cancel alone do NOT close the race - a delayed
 // draft save can pass a terminal check, pause, and re-add a record AFTER the
 // composer retired and removed it. The terminal check, the write, and the

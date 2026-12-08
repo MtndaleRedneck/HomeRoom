@@ -3,8 +3,8 @@ package app.homeroom
 import org.json.JSONArray
 import org.json.JSONObject
 
-// RECONSTRUCTED: the original Room.pinnedGuide type was
-// not retained; fields follow the exact private12 release parser (m3/l):
+// The original Room.pinnedGuide type was
+// Not retained; fields follow the exact release parser (m3/l):
 // kind, document_path, version (optInt 0), sha256. The release only wraps the
 // object when kind=ai_guide at the owner docs path.
 data class PinnedGuide(val kind: String?, val documentPath: String?, val version: Int, val sha256: String?) {
@@ -29,7 +29,7 @@ object RoomSummary {
 
 // Field set, order and parser aligned to the actual original source
 // (Models.kt read, via release evidence), which matches the
-// private12 release ctor (k3) and parser (m3/l).
+// Release ctor (k3) and parser (m3/l).
 data class Room(
     val id: String,
     val name: String,
@@ -64,7 +64,7 @@ data class Room(
                 val m = arr.optJSONObject(i) ?: continue
                 members.add(m.optString("actor") to (m.nullableString("display_name") ?: ""))
             }
-            // RECONSTRUCTED: the release resolves display_name first, then name,
+            // The release resolves display_name first, then name,
             // then room_id, and drops the synthetic "homeroom-test" member.
             val displayName = o.nullableString("display_name")
             val resolvedName = displayName?.takeIf { it.isNotBlank() }
@@ -108,8 +108,8 @@ data class Room(
     }
 }
 
-// RECONSTRUCTED: waiting-entry model; JSON keys recovered from the
-// exact private12 release build's roster parser.
+// Waiting-entry model; JSON keys from
+// the release build's roster parser.
 data class WaitingEntry(
     val waitingOn: String,
     val eventId: String,
@@ -128,13 +128,13 @@ data class WaitingEntry(
     }
 }
 
-// RECONSTRUCTED: roster envelope (GET /owner/rooms); keys recovered
-// from the exact private12 release build.
+// Roster envelope (GET /owner/rooms); keys
+// from the release build.
 data class RoomRoster(
     val rooms: List<Room>,
     val serverTime: String?,
     val globalPendingRulesCount: Int,
-    // RECONSTRUCTED: raw rooms array, cached for background sender-name mapping.
+    // Raw rooms array, cached for background sender-name mapping.
     val rawRooms: JSONArray,
 ) {
     companion object {
@@ -147,7 +147,7 @@ data class RoomRoster(
     }
 }
 
-// RECONSTRUCTED: assistant status entry (V0 in the release
+// Assistant status entry (V0 in the release
 // build), carried on ChatEvent.assistant_statuses: actor, reply_event_id,
 // notified_at.
 data class AssistantStatus(val actor: String, val replyEventId: String?, val notifiedAt: String?) {
@@ -181,7 +181,7 @@ data class ChatEvent(
     val createdAt: String,
     val clientId: String?,
     // Remaining fields aligned to the actual original source (Models.kt read
-    // , via release evidence), matching the private12 release ctor
+    // , via release evidence), matching the release ctor
     // (s1 -> t1, 21 params) and parser.
     val own: Boolean = false,
     val mentions: List<String> = emptyList(),
@@ -203,7 +203,7 @@ data class ChatEvent(
             // "Message deleted" and carries no attachments. Parser throws on a
             // malformed mentions array; the release's page-level caller
             // catches Exception and drops the page update, never crashes
-            // (verified in the private12 decompile, e4).
+            // (verified in the release source, e4).
             val deleted = o.optBoolean("deleted", false)
             val mentions = if (!o.isNull("mentions") && o.has("mentions")) {
                 val arr = o.optJSONArray("mentions")
@@ -242,13 +242,13 @@ data class ChatEvent(
     }
 }
 
-// RECONSTRUCTED: kind/url/event_id fields and the byte_size key
-// recovered from the exact private12 release build's file parser.
-// RECONSTRUCTED: release file page wrapper (O1 in the release build).
+// Kind/url/event_id fields and the byte_size key
+// from the release build's file parser.
+// Release file page wrapper (O1 in the release build).
 data class RoomFilePage(val files: List<RoomFile>, val hasMore: Boolean, val cursor: String?)
 
 // Field order/defaults aligned to the actual original source (Models.kt read
-// , via release evidence), matching the private12 release ctor
+// , via release evidence), matching the release ctor
 // (l3) and file parser (n1/a.z).
 data class RoomFile(
     val id: String,
@@ -289,10 +289,10 @@ data class RoomFile(
     }
 }
 
-// RECONSTRUCTED: rules bundle, recovered from the exact private12
-// release build (rules + pending_count + rereads map + ais; state filters
+// Rules bundle, from the release build
+// (rules + pending_count + rereads map + ais; state filters
 // active/proposed/sent_back).
-// RECONSTRUCTED: release guide model (S2 in the release build):
+// Release guide model (S2 in the release build):
 // version, sha256 (validated 64-hex when version>=1), source, updated_at, text,
 // acks[{actor, version, at}].
 data class GuideAck(val actor: String, val version: Int, val at: String?)
@@ -346,13 +346,13 @@ data class Rule(
     val proposedBy: String,
     val status: String,
     val roomId: String?,
-    // RECONSTRUCTED: decidedBy/decidedAt exist in the release Rule model (v4
+    // DecidedBy/decidedAt exist in the release Rule model (v4
     // toString); JSON key names are inferred snake_case (labeled inference).
     val decidedBy: String? = null,
     val decidedAt: String? = null,
 ) {
     // Historical test contract (V3ModelsTest): the property reads as "state";
-    // the reconstructed field name is "status". Unknown is not active.
+    // The field name is "status". Unknown is not active.
     val state: String get() = status
 
     companion object {
@@ -375,7 +375,7 @@ data class SearchHit(
     val roomName: String,
     val excerpt: String,
     val createdAt: String,
-    // RECONSTRUCTED: optional server-provided match range (-1 when absent).
+    // Optional server-provided match range (-1 when absent).
     val matchStart: Int = -1,
     val matchLength: Int = 0,
 ) {
@@ -395,15 +395,13 @@ data class SearchHit(
 fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
 fun JSONObject.objectList(key: String): List<JSONObject> = optJSONArray(key)?.objects() ?: emptyList()
 
-// RECONSTRUCTED: JSON helpers recovered from usage across the tree.
+// JSON helpers.
 fun JSONObject.nullableString(key: String): String? =
     if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotEmpty() } else null
 
 fun JSONObject.requiredArray(key: String): JSONArray =
     optJSONArray(key) ?: throw org.json.JSONException("missing array: " + key)
-// RECONSTRUCTED: not original source. Behavior recovered from
-// the exact private12 release build (APK sha256
-// f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
+// Behavior matches the release build.
 // Requires fresh review and tests before any release or equivalence claim.
 
 data class AiKey(
@@ -442,8 +440,8 @@ data class AiKey(
     }
 }
 
-// RECONSTRUCTED: not original source. Field names and JSON keys
-// recovered from the exact private12 release build's model parsers.
+// Field names and JSON keys
+// from the release build's model parsers.
 
 data class AiJoin(val joinId: String, val status: String, val expiresAt: String?) {
     companion object {

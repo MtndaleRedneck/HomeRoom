@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Fault-injection coverage for the durability gate (commits 042203e/78c7a86/
- * 4807584) and the recovered credential commit (8046353).
+ * 4807584) and the credential commit (8046353).
  *
  * MODEL BOUNDARY: the injected editor models SharedPreferences' documented
  * commit() contract - in-memory state updated, disk write failed (false

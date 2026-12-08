@@ -192,7 +192,7 @@ class RotationHttpTest {
             request.getHeader("Cookie")!!.contains("renewed-secret"))
         assertEquals("renewed-csrf",sessionB.csrf)
     }
-    // Mid-renew commit gate (binary parity: J0.java `if (!this.k)` + s0's
+    // Mid-renew commit gate (release parity: J0.java `if (!this.k)` + s0's
     // explicit renew commit), pinned DETERMINISTICALLY on a non-mutex path
     // (uploadChunk streams outside the request-entry lock): the in-flight
     // response's poison Set-Cookie must be REJECTED while the renew is in

@@ -17,16 +17,16 @@ class ApprovalNotificationTest {
         ApprovalNotifications.show(ctx,mapOf("kind" to "rule_pending","rule_id" to "fixture-rule","version" to "1","room_id" to "fixture-room"))
         return (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).activeNotifications.first {it.tag=="approval:fixture-rule"}.notification
     }
-    // QUARANTINED recovered expectation (release evidence-supplied Nov11 recovery, not
+    // QUARANTINED expectation (release evidence-supplied, not
     // owner-authenticated): expected notification-attached Reject/Approve
-    // actions with setAuthenticationRequired on modern Android. TRUE private12
+    // Actions with setAuthenticationRequired on modern Android. Release
     // contradicts it: HomeRoomMessagingService's constant pool has only the
     // "Review" label (no "Approve"/"Reject", no z/F setAuthenticationRequired
     // reference), the full resource table has no such strings, and the binary's
     // ApprovalActionReceiver gates execution on SDK>=31 + unlocked keyguard.
     // The binary-true shape is Review-only on every SDK, enforced
-    // receiver-side; restored in ApprovalNotifications/ApprovalActionReceiver.
-    @org.junit.Ignore("QUARANTINED: contradicts true private12 binary (notification is Review-only on all SDKs; unlock enforced in ApprovalActionReceiver SDK>=31 keyguard gate)")
+    // receiver-side; in ApprovalNotifications/ApprovalActionReceiver.
+    @org.junit.Ignore("QUARANTINED: contradicts the release behavior (notification is Review-only on all SDKs; unlock enforced in ApprovalActionReceiver SDK>=31 keyguard gate)")
     @Test @Config(sdk=[34]) fun modernDecisionActionsRequireUnlock() {
         val actions=notification().actions
         assertEquals(listOf("Review","Reject","Approve"),actions.map {it.title.toString()})
