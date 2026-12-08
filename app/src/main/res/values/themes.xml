@@ -14,8 +14,8 @@
         <item name="android:colorBackground">#26262D</item>
         <item name="android:colorBackgroundFloating">#26262D</item>
         <item name="android:textColorPrimary">#F5F5F7</item>
-        <item name="android:textColorSecondary">#9696A0</item>
-        <item name="android:textColorHint">#9696A0</item>
+        <item name="android:textColorSecondary">#A0A0AA</item>
+        <item name="android:textColorHint">#A0A0AA</item>
         <item name="android:colorAccent">#fc8613</item>
         <item name="android:buttonBarButtonStyle">@style/Widget.HomeRoom.DialogButton</item>
     </style>

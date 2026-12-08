@@ -18,58 +18,46 @@ import android.widget.TextView
 // milestone. Colors below are the exact release values; muted vs disabled is a
 // best-effort semantic mapping from usage context (both are themed grays).
 object C {
-    /** True when the system is in light mode; set by MainActivity on create/config change. */
-    var light = false
-
-    private fun themed(darkValue: String, lightValue: String): Int = Color.parseColor(if (light) lightValue else darkValue)
-
-    // 1.9 charcoal palette: the same
+    // 1.9 charcoal palette, dark-only: the same
     // charcoal family the other apps use, with the accent carried by AccentStore.
-    val bg get() = themed("#1B1B1E", "#f4f7fa")
-    val surface get() = themed("#26262D", "#ffffff")
-    val surfaceAlt get() = themed("#2E2E36", "#e8eff5")
-    val text get() = themed("#F5F5F7", "#17232f")
-    val muted get() = themed("#9696A0", "#536474")
-    val disabled get() = themed("#6E6E78", "#768594")
-    val divider get() = themed("#33333B", "#d5dde4")
-    val amber get() = themed("#f0a23c", "#8a5700")
-    val green get() = themed("#3fbf7f", "#167741")
-    val danger get() = themed("#FF8A8E", "#b82430")
+    val bg get() = Color.parseColor("#1B1B1E")
+    val surface get() = Color.parseColor("#26262D")
+    val surfaceAlt get() = Color.parseColor("#2E2E36")
+    val text get() = Color.parseColor("#F5F5F7")
+    val muted get() = Color.parseColor("#A0A0AA")
+    val disabled get() = Color.parseColor("#6E6E78")
+    val divider get() = Color.parseColor("#33333B")
+    val amber get() = Color.parseColor("#f0a23c")
+    val green get() = Color.parseColor("#3fbf7f")
+    val danger get() = Color.parseColor("#FF8A8E")
     /** Destructive text on a card: clears 4.5:1 on C.surface. */
-    val dangerText get() = themed("#FF8A8E", "#b82430")
-    /** The picked accent (default orange F97C02). Dynamic: read per use, never cache. */
-    val accent get() = if (light) Color.parseColor("#9a4800") else AccentStore.current()
-    /**
-     * Legible ink on the accent (near-black; black where the accent is too dark for it).
-     */
+    val dangerText get() = Color.parseColor("#FF8A8E")
+    /** The picked accent (default sage). Dynamic: read per use, never cache. */
+    val accent get() = AccentStore.current()
+    /** Ink on the accent: the fixed dark, for every accent. */
     val onAccent get() = AccentStore.onAccent()
-    /** The accent adjusted for TEXT/icon roles on dark surfaces: the raw swatch
-     *  when it clears 4.5:1, else a lightened shade that does (burnt orange and
-     *  terracotta need it on cards). Fills keep the true swatch via C.accent. */
-    // fp66: computed against the LIGHTER surface (surfaceAlt) so the one value
-    // clears WCAG 4.5:1 on both cards and raised surfaces for all nine swatches.
-    val accentText get() = AccentStore.accentOn(surfaceAlt)
-    val teal get() = themed("#35c2c9", "#087b81")
-    val violet get() = themed("#a08cff", "#6f48b1")
-    val info get() = themed("#2aabee", "#09679d")
-    val themedPink get() = themed("#e5577a", "#b02c59")
+    /** The accent for TEXT/icon roles on dark surfaces: the accent lightened 30%, always. */
+    val accentText get() = AccentStore.accentText()
+    val teal get() = Color.parseColor("#35c2c9")
+    val violet get() = Color.parseColor("#a08cff")
+    val info get() = Color.parseColor("#2aabee")
+    val themedPink get() = Color.parseColor("#e5577a")
     // RECONSTRUCTED: the owner accent reuses the accent pair (release personColor
     // maps both owner ids to the same accent color).
     val owner get() = accent
 }
 
 /**
- * 1.9: the accent picker. Nine
- * swatches, orange first and default; the pick persists locally and every
+ * The accent picker: the standard eight swatches in the standard order (Sage first
+ * and default, Burnt orange second); the pick persists locally and every
  * themed element (buttons, badges, links, rings) follows it. Display and
  * wording only - no server involvement.
  */
 object AccentStore {
     private const val PREFS = "homeroom_ui"
     private const val KEY = "accent_color"
-    /** Picker order: row one is the first five, row two the remaining four. */
+    /** Picker order: row one is the first four, row two the remaining four. */
     val swatches = listOf(
-        "#F97C02" to "Orange",
         "#6F9C7E" to "Sage",
         "#CC5500" to "Burnt orange",
         "#7BAFDB" to "Dusty blue",
@@ -87,8 +75,10 @@ object AccentStore {
     fun current(): Int {
         cached?.let { return it }
         val stored = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.getString(KEY, null)
-        val value = runCatching { Color.parseColor(stored ?: swatches[0].first) }
+        val parsed = runCatching { Color.parseColor(stored ?: swatches[0].first) }
             .getOrElse { Color.parseColor(swatches[0].first) }
+        // A saved pick the picker no longer offers (for example the dropped bright orange) migrates to the default.
+        val value = if (swatches.any { Color.parseColor(it.first) == parsed }) parsed else Color.parseColor(swatches[0].first)
         cached = value
         return value
     }
@@ -118,40 +108,14 @@ object AccentStore {
         return (la + 0.05) / (lb + 0.05)
     }
 
-    /**
-     * Ink on accent buttons/badges. Near-black 1B1B1E clears 4.5:1 on every
-     * swatch except burnt orange, which takes pure black (4.8:1).
-     */
-    fun onAccent(): Int {
-        val a = current()
-        val dark = Color.parseColor("#1B1B1E")
-        if (contrast(a, dark) >= 4.5) return dark
-        if (contrast(a, Color.BLACK) >= 4.5) return Color.BLACK
-        return Color.parseColor("#F5F5F7")
-    }
+    /** Ink on accent buttons/badges: the fixed dark, for every accent. */
+    fun onAccent(): Int = Color.parseColor("#0C0C0E")
+
+    /** The accent as text/icons on dark surfaces: the accent lightened 30%, always. */
+    fun accentText(): Int = androidx.core.graphics.ColorUtils.blendARGB(current(), Color.WHITE, 0.30f)
 
     /** Lighter shade of the accent for the top of primary-button gradients. */
     fun accentLight(): Int = androidx.core.graphics.ColorUtils.blendARGB(current(), Color.WHITE, 0.2f)
-
-    /**
-     * The accent in a role where it must read against [surface] (text, links,
-     * small icons). If the swatch itself clears WCAG 4.5:1 on that surface it
-     * is used as-is; otherwise it is blended toward the surface's opposite
-     * until it does. Burnt orange and terracotta fail on the charcoal cards.
-     */
-    fun accentOn(surface: Int): Int {
-        val accent = current()
-        if (contrast(accent, surface) >= 4.5) return accent
-        val surfaceDark = luminance(surface) < 0.18
-        val toward = if (surfaceDark) Color.WHITE else Color.BLACK
-        var t = 0.1f
-        while (t <= 0.85f) {
-            val mixed = androidx.core.graphics.ColorUtils.blendARGB(accent, toward, t)
-            if (contrast(mixed, surface) >= 4.5) return mixed
-            t += 0.05f
-        }
-        return if (surfaceDark) Color.parseColor("#F5F5F7") else Color.parseColor("#1B1B1E")
-    }
 }
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
