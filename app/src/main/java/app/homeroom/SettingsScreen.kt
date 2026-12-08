@@ -98,6 +98,8 @@ class SettingsScreen(context:Context):Screen(context) {
         val accentSection=group("Accent color")
         accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
         toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
+        val feedback=group("Feedback & bugs")
+        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
         val app=group("App")
         // private12 parity, settings rows verified against the release's own
         // targets (K0/Y4 handlers): "Activity" -> D1(true), "Needs you" ->
@@ -122,8 +124,6 @@ class SettingsScreen(context:Context):Screen(context) {
         // fix on a later update).
         val signout=text(context,"Sign out",14f,C.dangerText,true).apply {gravity=Gravity.CENTER;background=rounded(C.surface,dp(16).toFloat());pressIn();setOnClickListener {confirmSignOut()}}
         col.addView(signout,LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(14)})
-        val feedback=group("Feedback & bugs")
-        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
         // Locked Updates card (shared cross-app design): rounded surface card
         // with a bold "Updates" header, a state-machine button (accent,
         // rounded 12dp, disabled at 60% alpha while busy), an optional centered
@@ -195,8 +195,7 @@ class SettingsScreen(context:Context):Screen(context) {
         // NOTE: an earlier reconstruction called a backdrop refresh here; no
         // backdrop exists in the exact release build evidence, so it was removed.
     }
-    /** 1.9: the accent picker grid - five swatches on row one, four centered
-     *  on row two (half a cell in from each side), selected gets a ring with a gap. */
+    /** The accent picker grid: eight swatches in two rows of four, selected gets a ring with a gap. */
     private fun buildAccentPicker():LinearLayout {
         val grid=column(context)
         fun swatchCell(hex:String,name:String):LinearLayout {
@@ -225,12 +224,10 @@ class SettingsScreen(context:Context):Screen(context) {
             return cell
         }
         val rowOne=LinearLayout(context)
-        for(i in 0 until 5) rowOne.addView(swatchCell(AccentStore.swatches[i].first,AccentStore.swatches[i].second),LinearLayout.LayoutParams(0,-2,1f))
+        for(i in 0 until 4) rowOne.addView(swatchCell(AccentStore.swatches[i].first,AccentStore.swatches[i].second),LinearLayout.LayoutParams(0,-2,1f))
         grid.addView(rowOne,LinearLayout.LayoutParams(-1,-2))
         val rowTwo=LinearLayout(context)
-        rowTwo.addView(android.view.View(context),LinearLayout.LayoutParams(0,1,0.5f))
-        for(i in 5 until 9) rowTwo.addView(swatchCell(AccentStore.swatches[i].first,AccentStore.swatches[i].second),LinearLayout.LayoutParams(0,-2,1f))
-        rowTwo.addView(android.view.View(context),LinearLayout.LayoutParams(0,1,0.5f))
+        for(i in 4 until 8) rowTwo.addView(swatchCell(AccentStore.swatches[i].first,AccentStore.swatches[i].second),LinearLayout.LayoutParams(0,-2,1f))
         grid.addView(rowTwo,LinearLayout.LayoutParams(-1,-2))
         return grid
     }

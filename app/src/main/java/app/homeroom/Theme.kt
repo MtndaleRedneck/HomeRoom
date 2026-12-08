@@ -13,9 +13,8 @@ import android.content.Context
 object Theme {
     const val DARK = "dark"
 
-    /** Applies the theme to the shared palette. Call before any view reads C. */
+    /** Dark-only: nothing to apply; the palette values in C are fixed dark. Call before any view reads C. */
     fun applyTo(context: Context) {
-        C.light = false
     }
 
     fun label(context: Context): String = "Dark"
