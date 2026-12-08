@@ -195,7 +195,7 @@ class V3RenderTest {
         call(rules,"buildChips");call(rules,"render");render(a,rules,"Rules",R.id.nav_rules,"tmp-"+name)
         val frame=a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val root=rules.getChildAt(0) as ViewGroup
-        val sv=root.getChildAt(2) as ScrollView
+        val sv=(0 until root.childCount).map(root::getChildAt).filterIsInstance<ScrollView>().first()
         val navV=field(a,"nav").get(a) as View
         sv.scrollTo(0,sv.getChildAt(0).height)
         frame.measure(View.MeasureSpec.makeMeasureSpec(360,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(780,View.MeasureSpec.EXACTLY));frame.layout(0,0,360,780)
