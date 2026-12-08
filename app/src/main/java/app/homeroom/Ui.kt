@@ -26,9 +26,9 @@ object C {
     val text get() = Color.parseColor("#F5F5F7")
     val muted get() = Color.parseColor("#A0A0AA")
     val disabled get() = Color.parseColor("#6E6E78")
-    val divider get() = Color.parseColor("#33333B")
-    val amber get() = Color.parseColor("#f0a23c")
-    val green get() = Color.parseColor("#3fbf7f")
+    val divider get() = Color.parseColor("#3A3A43")
+    val amber get() = Color.parseColor("#FFBE3C")
+    val green get() = Color.parseColor("#4CAF50")
     val danger get() = Color.parseColor("#FF8A8E")
     /** Destructive text on a card: clears 4.5:1 on C.surface. */
     val dangerText get() = Color.parseColor("#FF8A8E")
@@ -417,13 +417,13 @@ fun iconTile(context: Context, res: Int, tint: Int = C.accentText): android.widg
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-/** Section card: surface, 16dp corners, 16dp padding. Title is optional (17sp semibold). */
+/** Section card: surface, 20dp corners, 16dp padding. Title is optional (16sp bold). */
 fun sectionCard(context: Context, title: String? = null): LinearLayout =
     column(context).apply {
-        // BingeMote's card: Card2 fading to Card (top to bottom), 16dp corners, 16dp padding, title inside the card.
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(16).toFloat() }
+        // BingeMote's card: Card2 fading to Card (top to bottom), 20dp corners, 16dp padding, title inside the card.
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(20).toFloat() }
         setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(16))
-        if (title != null) addView(text(context, title, 17f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
+        if (title != null) addView(text(context, title, 16f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
     }
 
 /** Bottom padding that lets a scrolling page end just above the floating nav: nav height + its 16dp margin + one 14dp card gap. */
@@ -530,4 +530,29 @@ object DialogRegistry {
     }
 }
 fun <T : android.app.Dialog> T.showTracked(): T { DialogRegistry.track(this); show(); return this }
-fun android.app.AlertDialog.Builder.showTracked(): android.app.AlertDialog = create().also { DialogRegistry.track(it); it.show() }
+fun android.app.AlertDialog.Builder.showTracked(): android.app.AlertDialog = create().also { DialogRegistry.track(it); it.show(); styleDialogButtons(it) }
+
+/** Shared dialog buttons: the confirm is the accent ombre with the fixed dark
+ * label, the dismiss is a flat dark tile (replaces the fixed #FC8613 text buttons). */
+private fun styleDialogButtons(d: android.app.AlertDialog) {
+    val ctx = d.context
+    val positive = d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+    if (positive != null && positive.text.isNotEmpty()) {
+        positive.background = accentFill(ctx, 14f)
+        positive.setTextColor(C.onAccent)
+        positive.setTypeface(positive.typeface, Typeface.BOLD)
+        positive.isAllCaps = false
+        positive.minHeight = ctx.dp(48)
+        positive.setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(8))
+    }
+    for (which in intArrayOf(android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_NEUTRAL)) {
+        val b = d.getButton(which) ?: continue
+        if (b.text.isEmpty()) continue
+        b.background = rounded(C.surfaceAlt, ctx.dp(14).toFloat())
+        b.setTextColor(C.text)
+        b.setTypeface(b.typeface, Typeface.BOLD)
+        b.isAllCaps = false
+        b.minHeight = ctx.dp(48)
+        b.setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(8))
+    }
+}
