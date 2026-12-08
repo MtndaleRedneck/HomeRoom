@@ -678,7 +678,7 @@ jobs:
             python3 ci/anr-guard.py --check i-rules-populated || exit 1
             adb shell input tap 624 2242
             sleep 5
-            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -qE 'text="(Images ·|Download|Couldn.t load files)' || { echo "Files screen content not on screen after nav tap"; adb exec-out screencap -p > i-nav-files-missing.png; exit 1; }
+            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -qE 'text="(Search files|Other files|Couldn.t load files)' || { echo "Files screen content not on screen after nav tap"; adb exec-out screencap -p > i-nav-files-missing.png; exit 1; }
             python3 ci/anr-guard.py i-files-populated || exit 1
             adb exec-out screencap -p > i-files-populated.png
             python3 ci/anr-guard.py --check i-files-populated || exit 1
