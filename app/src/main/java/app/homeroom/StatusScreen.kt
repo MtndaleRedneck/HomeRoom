@@ -6,7 +6,7 @@ import kotlinx.coroutines.launch
 
 /** Client observations are not a claim that end-to-end delivery succeeded. */
 class StatusScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private var checking=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {render()}
@@ -19,7 +19,7 @@ class StatusScreen(context:Context):Screen(context) {
         conn.addView(infoRow(context,"Alerts",when { !enabled -> "Blocked in Android settings";PushTokenDeletion.pending -> "Paused: token cleanup has not succeeded. Close and reopen to retry.";host.session.fcmRegisteredToken==null -> "Not registered";else -> "Registered with server. Delivery not confirmed."},C.muted))
         body.addCard(conn)
         val features=sectionCard(context,"Server features")
-        if(host.api.features.isEmpty())features.addView(text(context,"No feature report available. Refresh while connected.",13f,C.muted))
+        if(host.api.features.isEmpty())features.addView(text(context,"No feature report available. Refresh while connected.",12f,C.muted))
         host.api.features.toSortedMap().forEach {(name,on)->
             val line=android.widget.LinearLayout(context).apply {gravity=android.view.Gravity.CENTER_VERTICAL;minimumHeight=dp(40)}
             line.addView(text(context,name.replace('_',' ').replaceFirstChar {it.uppercase()},14f,C.text),android.widget.LinearLayout.LayoutParams(0,-2,1f))

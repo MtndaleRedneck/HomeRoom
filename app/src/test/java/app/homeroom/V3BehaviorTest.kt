@@ -82,31 +82,35 @@ class V3BehaviorTest {
         assertTrue("updates card present",updates>=0)
         assertTrue("sign out above the feedback card",signout<feedback)
         assertTrue("feedback card above updates",feedback<updates)
+        val accent=texts.indexOf("Accent color")
+        assertTrue("accent color card directly above feedback",accent in (signout+1) until feedback)
         assertTrue("updates is the last card",texts.indexOf("Version "+BuildConfig.VERSION_NAME)>updates)
         assertTrue("vibrate toggle present",texts.contains("Vibrate on press"))
         c.pause()
     }
-    @Test fun headerBoundsIdenticalAcrossRealTabSwitches() {
-        // Exact-header requirement: the
-        // whole app shares ONE header container. Measure its ACTUAL laid-out
-        // bounds after driving REAL tab switches (nav setter -> showTab), not
-        // a dp constant. The header is never resized or animated by a switch,
-        // so identical bounds after every switch is the transition proof.
+    @Test fun tabsHaveNoTopBarAndSubPagesUseSharedHeaderRow() {
+        // Design file: the four tabs have no top bar; sub-pages and rooms use the shared header row
+        // (12dp top + 48dp row + 8dp bottom) with a 48dp Back tile.
         val c=Robolectric.buildActivity(MainActivity::class.java).setup();val a=c.get()
         field(a,"polling").setBoolean(a,false)
         a.javaClass.getDeclaredMethod("showMain").apply {isAccessible=true}.invoke(a)
         val frame=a.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0)
         val nav=field(a,"nav").get(a) as GlassNav
         val header=field(a,"header").get(a) as android.view.View
-        val seen=java.util.LinkedHashMap<String,String>()
-        for((tab,name) in listOf(R.id.nav_chats to "Rooms",R.id.nav_rules to "Rules",R.id.nav_files to "Files",R.id.nav_settings to "Settings")) {
-            nav.selectedItemId=tab
+        fun layout() {
             frame.measure(android.view.View.MeasureSpec.makeMeasureSpec(360,android.view.View.MeasureSpec.EXACTLY),android.view.View.MeasureSpec.makeMeasureSpec(780,android.view.View.MeasureSpec.EXACTLY))
             frame.layout(0,0,360,780)
-            assertEquals("header stays visible on $name",android.view.View.VISIBLE,header.visibility)
-            seen[name]=listOf(header.left,header.top,header.right,header.bottom).joinToString(",")
         }
-        assertEquals("one shared header with identical laid-out bounds on every tab: $seen",1,seen.values.toSet().size)
+        for((tab,name) in listOf(R.id.nav_chats to "Rooms",R.id.nav_rules to "Rules",R.id.nav_files to "Files",R.id.nav_settings to "Settings")) {
+            nav.selectedItemId=tab
+            layout()
+            assertEquals("no top bar on $name",android.view.View.GONE,header.visibility)
+        }
+        nav.selectedItemId=R.id.nav_settings
+        a.openMutedRooms()
+        layout()
+        assertEquals("shared header row on a sub-page",android.view.View.VISIBLE,header.visibility)
+        assertEquals("header height is 12dp + 48dp + 8dp",a.dp(68),header.height)
         c.pause()
     }
     @Test fun navPressSinksInAndReleases() {

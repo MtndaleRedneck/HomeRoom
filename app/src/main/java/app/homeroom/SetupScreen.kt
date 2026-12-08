@@ -43,7 +43,7 @@ class SetupScreen(context: Context) : Screen(context) {
         body.addView(stepsCard,lp())
         // 1.9 mockup order: the primary Continue above the optional alerts row.
         body.addView(continueButton,lp());body.addView(alertsButton,lp())
-        body.addView(text(context,"Notifications are optional. Allowing alerts does not prove they will arrive.",13f,C.muted))
+        body.addView(text(context,"Notifications are optional. Allowing alerts does not prove they will arrive.",12f,C.muted))
         render()
     }
     override fun onShow() {render()}
@@ -68,7 +68,7 @@ class SetupScreen(context: Context) : Screen(context) {
             // dimmed accent for the step in flight, raised card color for the rest.
             val failedSeg=check.state=="Needs attention"||check.state=="Not confirmed"
             strip.addView(View(context).apply {
-                background=rounded(if(check.state=="Passed") C.accent else if(failedSeg) C.danger else C.surfaceAlt,dp(2).toFloat())
+                background=rounded(if(check.state=="Passed") C.accent else if(failedSeg) C.errorRed else C.surfaceAlt,dp(2).toFloat())
                 if(check.state!="Passed" && !failedSeg && i==firstOpen) background=rounded(androidx.core.graphics.ColorUtils.blendARGB(C.accent,C.surfaceAlt,0.5f),dp(2).toFloat())
             },android.widget.LinearLayout.LayoutParams(0,-1,1f).apply {rightMargin=dp(4)})
             val row=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;setPadding(0,dp(10),0,dp(2))}
@@ -76,8 +76,8 @@ class SetupScreen(context: Context) : Screen(context) {
             // states (Needs attention / Not confirmed), "…" in flight, dash else.
             val failed=check.state=="Needs attention"||check.state=="Not confirmed"
             val glyph=if(check.state=="Passed") "✓" else if(failed) "!" else if(i==firstOpen) "…" else "–"
-            val dotBg=if(check.state=="Passed") C.green else if(failed) C.danger else C.surfaceAlt
-            row.addView(text(context,glyph,13f,if(check.state=="Passed"||failed) android.graphics.Color.parseColor("#1B1B1E") else C.muted,true).apply {gravity=Gravity.CENTER;background=rounded(dotBg,dp(12).toFloat())},android.widget.LinearLayout.LayoutParams(dp(24),dp(24)).apply {rightMargin=dp(12)})
+            val dotBg=if(check.state=="Passed") C.green else if(failed) C.errorRed else C.surfaceAlt
+            row.addView(text(context,glyph,13f,if(check.state=="Passed"||failed) C.onAccent else C.muted,true).apply {gravity=Gravity.CENTER;background=rounded(dotBg,dp(12).toFloat())},android.widget.LinearLayout.LayoutParams(dp(24),dp(24)).apply {rightMargin=dp(12)})
             val copy=column(context)
             copy.addView(text(context,labels[i],15.5f,if(check.state=="Passed") C.text else C.muted,true))
             val stateLine=check.state+(if(check.detail.isNotEmpty()) " · "+check.detail else "")
