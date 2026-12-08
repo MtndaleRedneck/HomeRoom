@@ -3,8 +3,10 @@
     <!-- Android 12+ draws its own launch splash no matter what; make it an
          instant, empty cut to the app instead of a branded screen. -->
     <style name="Theme.HomeRoom" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#fc8613</item>
-        <item name="colorOnPrimary">#1a1206</item>
+        <item name="colorPrimary">#6F9C7E</item>
+        <item name="colorOnPrimary">#0C0C0E</item>
+        <item name="android:colorAccent">#6F9C7E</item>
+        <item name="android:alertDialogTheme">@style/Theme.HomeRoom.Dialog</item>
         <item name="android:statusBarColor">#1B1B1E</item>
         <item name="android:navigationBarColor">#1B1B1E</item>
         <item name="android:windowBackground">#1B1B1E</item>

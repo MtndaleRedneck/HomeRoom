@@ -213,14 +213,14 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         body.addView(text(context,if(voice)"Voice note" else "Attach a file",22f,C.text,true))
         // 1.9: file preview card, live upload bar,
         // labelled larger message box. All texts/statuses unchanged.
-        val preview=column(context).apply {background=rounded(C.surface,dp(16).toFloat());setPadding(dp(12),dp(12),dp(12),dp(12))}
+        val preview=column(context).apply {background=cardFill(context,20);setPadding(dp(12),dp(12),dp(12),dp(12))}
         val prow=LinearLayout(context).apply {gravity=android.view.Gravity.CENTER_VERTICAL}
         val tile=android.widget.FrameLayout(context).apply {background=rounded(C.surfaceAlt,dp(12).toFloat())}
-        tile.addView(iconView(context,if(voice) R.drawable.ic_notification else R.drawable.ic_upload,C.muted,22),android.widget.FrameLayout.LayoutParams(dp(22),dp(22),android.view.Gravity.CENTER))
+        tile.addView(iconView(context,if(voice) R.drawable.ic_notification else R.drawable.ic_upload,C.text,22),android.widget.FrameLayout.LayoutParams(dp(22),dp(22),android.view.Gravity.CENTER))
         prow.addView(tile,LinearLayout.LayoutParams(dp(44),dp(44)).apply {rightMargin=dp(12)})
         val ptext=column(context)
         ptext.addView(text(context,fileName,15f,C.text,true))
-        previewSub=text(context,"to "+room.name,12.5f,C.muted)
+        previewSub=text(context,"to "+room.name,12f,C.muted)
         ptext.addView(previewSub)
         prow.addView(ptext,LinearLayout.LayoutParams(0,-2,1f))
         preview.addView(prow)

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.HomeRoom" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#fc8613</item>
-        <item name="colorOnPrimary">#1a1206</item>
+        <item name="colorPrimary">#6F9C7E</item>
+        <item name="colorOnPrimary">#0C0C0E</item>
         <item name="android:statusBarColor">#1B1B1E</item>
         <item name="android:navigationBarColor">#1B1B1E</item>
         <item name="android:windowBackground">#1B1B1E</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">#1B1B1E</item>
         <item name="android:alertDialogTheme">@style/Theme.HomeRoom.Dialog</item>
     </style>
     <!-- Stock dialogs on the app surface: dark card, rounded corners, accent buttons. -->
@@ -16,11 +17,11 @@
         <item name="android:textColorPrimary">#F5F5F7</item>
         <item name="android:textColorSecondary">#A0A0AA</item>
         <item name="android:textColorHint">#A0A0AA</item>
-        <item name="android:colorAccent">#fc8613</item>
+        <item name="android:colorAccent">#6F9C7E</item>
         <item name="android:buttonBarButtonStyle">@style/Widget.HomeRoom.DialogButton</item>
     </style>
     <style name="Widget.HomeRoom.DialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
-        <item name="android:textColor">#fc8613</item>
+        <item name="android:textColor">#6F9C7E</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:textAllCaps">false</item>
     </style>

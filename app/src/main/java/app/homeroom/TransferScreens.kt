@@ -6,7 +6,7 @@ import kotlinx.coroutines.*
 import java.io.File
 
 class VerifiedDownloadScreen(context:Context,private val name:String,private val path:String,private val size:Long,private val digest:String?):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private val status=text(context,"Not started",15f,C.muted)
     private val local=File(context.cacheDir,"download-"+clientId())
     private var job:Job?=null
@@ -42,7 +42,7 @@ class VerifiedDownloadScreen(context:Context,private val name:String,private val
 }
 
 class BundleExportScreen(context:Context,private val room:Room):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private val status=text(context,"Readable text/HTML plus attachments, up to the server's limit. Nothing is shared publicly.",15f,C.muted)
     private val id=clientId()
     private var exportId:String?=null

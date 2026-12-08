@@ -3,11 +3,11 @@ import android.content.Context
 import android.widget.ScrollView
 import android.net.Uri
 class StagedUploadsScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {
         body.removeAllViews()
-        body.addCard(sectionCard(context).apply {addView(text(context,"Private copies let an interrupted upload resume. Server staging expires; a completed upload is not a sent message.",13f,C.muted))})
+        body.addCard(sectionCard(context).apply {addView(text(context,"Private copies let an interrupted upload resume. Server staging expires; a completed upload is not a sent message.",12f,C.muted))})
         // Honest corruption state (I2): a damaged store shows no records but is
         // PRESERVED - all writes and removals are blocked until it is repaired;
         // signing out erases it only as an explicit owner choice.

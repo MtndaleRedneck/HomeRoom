@@ -98,7 +98,7 @@ class AppLock(private val host:MainActivity,private val unlocked:()->Unit) {
 }
 
 class PrivacyScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(android.widget.ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {render()}
     private fun render() {

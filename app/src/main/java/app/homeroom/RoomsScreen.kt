@@ -37,7 +37,10 @@ class RoomsScreen(context: Context) : Screen(context) {
             setPadding(0, 0, 0, navClearancePx(context))
         }
         refresh.addView(list)
-        root.addView(refresh, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // No top bar on the tabs: Search is a 48dp tile at the top of the list, 12dp from the screen top.
+        root.addView(searchTile(context, "Search messages") { host.openPage("Search", SearchScreen(host, null)) },
+            LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { setMargins(context.dp(16), context.dp(12), context.dp(16), context.dp(8)) })
+        root.addView(refresh, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         addView(root, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(empty, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.CENTER
@@ -91,7 +94,7 @@ class RoomsScreen(context: Context) : Screen(context) {
             val cell = LinearLayout(context)
             cell.gravity = Gravity.CENTER_VERTICAL
             pad(cell, 12, 10)
-            cell.background = rounded(C.surface, context.dp(14).toFloat())
+            cell.background = cardFill(context, 20)
             val outer = LinearLayout(context)
             pad(outer, 16, 4)
             // RecyclerView generates WRAP_CONTENT default params for a root

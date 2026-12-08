@@ -13,7 +13,7 @@ class WaitingScreen(context:Context,private val onlyRoom:String?=null):Screen(co
     private var loading=false
     init {
         val scroll=ScrollView(context);scroll.addView(body);addView(scroll,LayoutParams(-1,-1))
-        body.setPadding(dp(16),dp(12),dp(16),dp(24));body.addView(note)
+        body.setPadding(dp(16),0,dp(16),dp(16));body.addView(note)
     }
     override fun onShow() { load() }
     override fun poll() { load() }

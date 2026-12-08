@@ -39,10 +39,17 @@ class V3RenderTest {
         val frame=a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val content=field(a,"content").get(a) as FrameLayout
         content.removeAllViews();content.addView(screen,FrameLayout.LayoutParams(-1,-1))
-        (field(a,"header").get(a) as View).visibility=View.VISIBLE
-        (field(a,"headerTitle").get(a) as TextView).apply {text=title;textSize=if(chat)17f else 26f}
-        (field(a,"headerBack").get(a) as View).visibility=if(chat)View.VISIBLE else View.GONE
-        (field(a,"headerSearch").get(a) as View).visibility=if(title=="HomeRoom" || title=="Files" || chat)View.VISIBLE else View.GONE
+        // Match the REAL navigation state exactly, or the preview lies (the 1.11.3 v2
+        // previews forced the bar on and were rejected for it): the four tabs have NO top
+        // bar; sub-pages and rooms show the shared row (Back tile + 20sp title, the room
+        // search tile only in a room). The title's real size comes from onCreate (20sp);
+        // never restyle it here.
+        val headerShown=chat || tab==null
+        (field(a,"header").get(a) as View).visibility=if(headerShown)View.VISIBLE else View.GONE
+        (field(a,"headerTitle").get(a) as TextView).text=title
+        (field(a,"headerBack").get(a) as View).visibility=if(headerShown)View.VISIBLE else View.GONE
+        (field(a,"headerSearch").get(a) as View).visibility=if(chat)View.VISIBLE else View.GONE
+        (field(a,"headerMeta").get(a) as View).visibility=View.GONE
         // Drive the ACTUAL production nav (GlassNav, the restored release
         // layout). selectedItemId is set via the field so the choose callback
         // does not fire and clobber the screen under render.
