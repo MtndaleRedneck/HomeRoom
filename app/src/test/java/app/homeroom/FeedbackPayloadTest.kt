@@ -21,7 +21,7 @@ class FeedbackPayloadTest {
     @Test fun previewShowsMessageAndOnlyTheDisclosedMetadata() {
         val p=FeedbackScreen.previewBlock("  it crashes\non open ",v,a,m)
         assertEquals("What will be sent:\nit crashes\non open\nApp version 1.8 · Android 14 · Google Pixel 8\nNothing else: no name, server or account.",p)
-        assertTrue(FeedbackScreen.previewBlock("   ",v,a,m).contains("(your message)"))
+        assertTrue(FeedbackScreen.previewBlock("   ",v,a,m).contains("(nothing written yet)"))
     }
 
     @Test fun githubBodyIsExactlyThePreviewWithoutItsHeader() {
