@@ -143,10 +143,11 @@ class SettingsScreen(context:Context):Screen(context) {
         }
         val checkBtn=text(context,btnLabel,14f,C.onAccent,true).apply {
             gravity=Gravity.CENTER
-            background=accentFill(context,18f)
-            elevation=dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
+            background=accentFill(context,14f)
             isEnabled=!busy
-            alpha=if(isEnabled) 1.0f else 0.6f
+            // Disabled per spec: 0.45 alpha and no shadow.
+            elevation=if(isEnabled) dp(6).toFloat() else 0f // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
+            alpha=if(isEnabled) 1.0f else 0.45f
             pressIn()
             setOnClickListener {
                 if(update && UpdateCheck.openLatest(host,host.scope)) return@setOnClickListener
@@ -157,7 +158,7 @@ class SettingsScreen(context:Context):Screen(context) {
         updatesCard.addView(checkBtn,LinearLayout.LayoutParams(-1,dp(48)))
         val status=when {
             update -> "Version ${UpdateCheck.latestTag?.let {UpdateCheck.displayVersion(it)} ?: ""} is available."
-            UpdateCheck.state==UpdateCheck.State.CHECK_FAILED -> "Couldn't check. Try again."
+            UpdateCheck.state==UpdateCheck.State.CHECK_FAILED -> "Couldn't check right now. Try again later."
             UpdateCheck.state==UpdateCheck.State.DOWNLOAD_FAILED -> "The download didn't finish. Try again."
             UpdateCheck.state==UpdateCheck.State.NEEDS_PERMISSION -> "Allow installs from HomeRoom in Android's screen, then tap Install again."
             else -> ""
@@ -166,7 +167,7 @@ class SettingsScreen(context:Context):Screen(context) {
         // design it sits on the version row, level with the version, and
         // reverts after 5 seconds.
         if(status.isNotEmpty()) {
-            updatesCard.addView(text(context,status,12.5f,C.muted).apply {gravity=Gravity.CENTER},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(12)})
+            updatesCard.addView(text(context,status,12.5f,C.muted).apply {gravity=Gravity.CENTER},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         }
         val notes=UpdateCheck.latestNotes
         if(update && !notes.isNullOrBlank()) {
@@ -190,7 +191,7 @@ class SettingsScreen(context:Context):Screen(context) {
             } }
             postDelayed({ if(isAttachedToWindow) revertCheck.run() },5100)
         }
-        updatesCard.addView(versionRow,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(12)})
+        updatesCard.addView(versionRow,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         col.addView(updatesCard,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
         // NOTE: an earlier reconstruction called a backdrop refresh here; no
         // backdrop exists in the exact release build evidence, so it was removed.
