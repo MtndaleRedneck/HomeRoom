@@ -98,8 +98,6 @@ class SettingsScreen(context:Context):Screen(context) {
         val accentSection=group("Accent color")
         accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
         toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
-        val feedback=group("Feedback & bugs")
-        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
         val app=group("App")
         // private12 parity, settings rows verified against the release's own
         // targets (K0/Y4 handlers): "Activity" -> D1(true), "Needs you" ->
@@ -124,6 +122,8 @@ class SettingsScreen(context:Context):Screen(context) {
         // fix on a later update).
         val signout=text(context,"Sign out",14f,C.dangerText,true).apply {gravity=Gravity.CENTER;background=rounded(C.surface,dp(16).toFloat());pressIn();setOnClickListener {confirmSignOut()}}
         col.addView(signout,LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(14)})
+        val feedback=group("Feedback & bugs")
+        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
         // Locked Updates card (shared cross-app design): rounded surface card
         // with a bold "Updates" header, a state-machine button (accent,
         // rounded 12dp, disabled at 60% alpha while busy), an optional centered
