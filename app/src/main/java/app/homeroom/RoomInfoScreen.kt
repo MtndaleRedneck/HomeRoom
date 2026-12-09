@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /** Room header tap target: rename the room or delete it for good. Icon change needs a server route that does not exist yet. */
-class RoomInfoScreen(context: Context, private val room: Room) : Screen(context) {
+class RoomInfoScreen(context: Context, private var room: Room) : Screen(context) {
     private val body = column(context)
     private var busy = false
     init { body.setPadding(dp(16), 0, dp(16), dp(16)); addView(ScrollView(context).apply { addView(body) }, LayoutParams(-1, -1)) }
@@ -41,7 +41,8 @@ class RoomInfoScreen(context: Context, private val room: Room) : Screen(context)
         screenScope.launch {
             try {
                 host.api.roomMutation(room.id, "rename", JSONObject().put("display_name", value).put("metadata_version", room.metadataVersion))
-                host.onRoomRenamed(room.copy(name = value, metadataVersion = room.metadataVersion + 1))
+                room = room.copy(name = value, metadataVersion = room.metadataVersion + 1)
+                host.onRoomRenamed(room)
                 snack(this@RoomInfoScreen, "Name saved.")
                 host.onBackPressedDispatcher.onBackPressed()
             }
