@@ -540,6 +540,10 @@ class ApiClient(
         // bodies are {display_name, metadata_version} and {archived,
         // metadata_version}, CAS-checked server-side. The preferences PUT
         // below remains the held-1.5 path for mute/pin (absent from the 1.4 router).
+        if (action == "delete") {
+            // True delete: dedicated POST /owner/rooms/<id>/delete, {confirm:true, metadata_version}, CAS-checked server-side.
+            return request("/owner/rooms/" + enc(room) + "/delete", "POST", JSONObject().put("confirm", true).put("metadata_version", body.getInt("metadata_version")))
+        }
         if (action == "rename" || action == "archive") {
             val exact = JSONObject()
             if (action == "rename") exact.put("display_name", body.getString("display_name"))
