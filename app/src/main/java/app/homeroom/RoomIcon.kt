@@ -19,9 +19,11 @@ fun roomIcon(context: Context, room: Room, server: String?, size: Int = 50): Vie
         if(icon.optString("glyph")=="leaf") frame.addView(ImageView(context).apply { setImageResource(R.drawable.ic_leaf); setColorFilter(Color.WHITE) }, FrameLayout.LayoutParams(context.dp(size/2),context.dp(size/2),Gravity.CENTER))
         else frame.addView(text(context,icon.optString("glyph"),24f,Color.WHITE).apply { gravity=Gravity.CENTER },FrameLayout.LayoutParams(-1,-1))
     } else {
-        // Default room: the app's accent tile with a white house, the same look as the symbol icons.
-        frame.background=rounded(C.accent or 0xff000000.toInt(),context.dp(size*36/100).toFloat())
-        frame.addView(ImageView(context).apply { setImageResource(R.drawable.ic_home); setColorFilter(Color.WHITE) }, FrameLayout.LayoutParams(context.dp(size/2),context.dp(size/2),Gravity.CENTER))
+        // Default room: the app's accent tile with a house (white, or the dark on-accent color on a light accent), the same look as the symbol icons.
+        val tile=C.accent or 0xff000000.toInt()
+        val glyph=if(androidx.core.graphics.ColorUtils.calculateLuminance(tile)>0.5) C.onAccent else Color.WHITE
+        frame.background=rounded(tile,context.dp(size*36/100).toFloat())
+        frame.addView(ImageView(context).apply { setImageResource(R.drawable.ic_home); setColorFilter(glyph) }, FrameLayout.LayoutParams(context.dp(size/2),context.dp(size/2),Gravity.CENTER))
         val src=icon?.optString("src").orEmpty()
         if(icon?.optString("kind")=="image" && src.startsWith("/homeroom/assets/") && !src.contains("..") && src.none { it in "\\%?#" } && server!=null) {
             val image=ImageView(context).apply { scaleType=ImageView.ScaleType.CENTER_CROP }
