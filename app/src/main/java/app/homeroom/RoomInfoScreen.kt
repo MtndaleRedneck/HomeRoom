@@ -51,7 +51,7 @@ class RoomInfoScreen(context: Context, private var room: Room) : Screen(context)
                         snack(this@RoomInfoScreen, "Name saved.")
                         host.onBackPressedDispatcher.onBackPressed()
                     }
-                    RenameResult.Conflict -> snack(this@RoomInfoScreen, "The room changed. Go back, open it again and retry.")
+                    RenameResult.Conflict -> snack(this@RoomInfoScreen, "The room changed. Leave the room, open it again and retry.")
                     RenameResult.Failed -> snack(this@RoomInfoScreen, "Couldn't save the name. Try again.")
                 }
             }
@@ -67,7 +67,7 @@ class RoomInfoScreen(context: Context, private var room: Room) : Screen(context)
                 try {
                     when (RoomManage.delete(host.api, room)) {
                         DeleteResult.Deleted -> host.onRoomDeleted(room.id)
-                        DeleteResult.Conflict -> { snack(this@RoomInfoScreen, "The room changed. Go back, open it again and retry."); busy = false }
+                        DeleteResult.Conflict -> { snack(this@RoomInfoScreen, "The room changed. Leave the room, open it again and retry."); busy = false }
                         DeleteResult.Failed -> { snack(this@RoomInfoScreen, "Couldn't delete the room. Try again."); busy = false }
                     }
                 }
