@@ -112,7 +112,7 @@ class MainActivity : AppCompatActivity() {
         headerMeta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0); visibility = View.GONE }
         val titleWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL }
         // In a room the header (title + member row) opens Room info: rename and delete.
-        titleWrap.setOnClickListener { val r = roomScreen; val room = displayedRoom; if (r != null && room != null) openPage("Room info", RoomInfoScreen(this, room)) }
+        titleWrap.setOnClickListener { val r = roomScreen; val room = displayedRoom; if (r != null && room != null && currentPage == null) openPage("Room info", RoomInfoScreen(this, room)) }
         titleWrap.addView(headerTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         titleWrap.addView(headerMeta, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         header.addView(titleWrap, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
