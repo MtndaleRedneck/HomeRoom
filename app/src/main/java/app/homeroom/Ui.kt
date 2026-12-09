@@ -636,4 +636,10 @@ private fun styleDialogButtons(d: android.app.AlertDialog) {
         b.minHeight = ctx.dp(48)
         b.setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(8))
     }
+    // Buttons sit side by side with a gap, never touching.
+    for (which in intArrayOf(android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_NEUTRAL, android.app.AlertDialog.BUTTON_POSITIVE)) {
+        val b = d.getButton(which) ?: continue
+        if (b.text.isEmpty()) continue
+        (b.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.let { it.marginStart = ctx.dp(10); b.layoutParams = it }
+    }
 }
