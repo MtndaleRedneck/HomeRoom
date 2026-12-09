@@ -708,7 +708,7 @@ jobs:
             adb exec-out screencap -p > i-feedback-large.png
             adb shell uiautomator dump /sdcard/a1.xml >/dev/null 2>&1; adb pull /sdcard/a1.xml ui-dump-large-after.xml >/dev/null 2>&1
             adb logcat -d -t 400 > ui-dump-logcat-large-font.txt 2>&1
-            grep -q 'Feedback &amp; bugs' ui-dump-large-after.xml || { echo "Feedback page not restored after font change"; $R; exit 1; }
+            grep -q 'text="Feedback"' ui-dump-large-after.xml || { echo "Feedback page not restored after font change"; $R; exit 1; }
             grep -qF 'text="Synthetic UI test message"' ui-dump-large-after.xml || { echo "typed draft not restored after font change"; $R; exit 1; }
             H1=$(python3 ci/node-height.py ui-dump-large-after.xml "Tell us what is on your mind") || { echo "no intro node after font change"; $R; exit 1; }
             echo "intro text height px: before=$H0 after=$H1"
