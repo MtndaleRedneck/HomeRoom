@@ -122,6 +122,6 @@ class ReviewRenderTest {
     }
     @Test fun roomInfoScreen() {
         val(c,a)=activity()
-        val info=RoomInfoScreen(a,rooms().first());call(info,"render");render(a,info,"Room info",null,"room-info")
+        a.api.features["owner_room_management"]=true;val info=RoomInfoScreen(a,rooms().first());call(info,"render");render(a,info,"Room info",null,"room-info")
     }
 }

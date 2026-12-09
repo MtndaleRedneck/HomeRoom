@@ -112,6 +112,12 @@ class MainActivity : AppCompatActivity() {
         headerMeta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0); visibility = View.GONE }
         val titleWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL }
         // In a room the header (title + member row) opens Room info: rename and delete.
+        titleWrap.contentDescription = "Room info"
+        androidx.core.view.ViewCompat.setAccessibilityDelegate(titleWrap, object : androidx.core.view.AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: androidx.core.view.accessibility.AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info); info.className = "android.widget.Button"
+            }
+        })
         titleWrap.setOnClickListener { val r = roomScreen; val room = displayedRoom; if (r != null && room != null && currentPage == null) openPage("Room info", RoomInfoScreen(this, room)) }
         titleWrap.addView(headerTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         titleWrap.addView(headerMeta, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -735,6 +741,7 @@ class MainActivity : AppCompatActivity() {
         roomCache = roomCache.filterNot { it.id == roomId }
         if (currentPage is RoomInfoScreen) closePage()
         if (displayedRoom?.id == roomId) closeRoom()
+        RoomManage.forget(this, session, roomId)
     }
 
     fun cachedRooms(): List<Room> = roomCache
