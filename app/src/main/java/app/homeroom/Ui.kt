@@ -184,7 +184,7 @@ fun tabHeading(context: Context, label: String): TextView =
         androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
 
-fun button(context: Context, label: CharSequence, primary: Boolean = true, onClick: () -> Unit): Button =
+fun button(context: Context, label: CharSequence, primary: Boolean = true, radiusDp: Float = 18f, onClick: () -> Unit): Button =
     Button(context).apply {
         text = label
         isAllCaps = false
@@ -195,10 +195,10 @@ fun button(context: Context, label: CharSequence, primary: Boolean = true, onCli
         stateListAnimator = null
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 18f) else raisedFill(context, 14)
+        background = if (primary) accentFill(context, radiusDp) else raisedFill(context, 14)
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
-        focusRing(if (primary) 18 else 14)
+        focusRing(if (primary) radiusDp.toInt() else 14)
         setOnClickListener { onClick() }
     }
 
@@ -493,7 +493,7 @@ fun navClearancePx(context: Context): Int =
     navHeightFor(context.resources.displayMetrics.density, context.resources.configuration.fontScale) + context.dp(16) + context.dp(14)
 
 /** Primary action: accent fill, dark label (the app accent, same as BingeMote's primary buttons). */
-fun actionButton(context: Context, label: CharSequence, primary: Boolean = true, onClick: () -> Unit): TextView =
+fun actionButton(context: Context, label: CharSequence, primary: Boolean = true, radiusDp: Float = 18f, onClick: () -> Unit): TextView =
     TextView(context).apply {
         text = label
         textSize = 14f
@@ -502,10 +502,10 @@ fun actionButton(context: Context, label: CharSequence, primary: Boolean = true,
         minHeight = context.dp(48)
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 18f) else raisedFill(context, 14)
+        background = if (primary) accentFill(context, radiusDp) else raisedFill(context, 14)
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
-        focusRing(if (primary) 18 else 14)
+        focusRing(if (primary) radiusDp.toInt() else 14)
         setOnClickListener { onClick() }
     }
 

@@ -84,17 +84,12 @@ class FeedbackScreen(context:Context):Screen(context) {
         })
         val githubCard=sectionCard(context,"GitHub issue")
         githubCard.addView(text(context,"Public and easiest to follow up.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
-        githubCard.addView(actionButton(context,"Open GitHub issue",true) {openGithubIssue()},LinearLayout.LayoutParams(-1,dp(48)))
+        githubCard.addView(actionButton(context,"Open GitHub issue",true,14f) {openGithubIssue()},LinearLayout.LayoutParams(-1,dp(48)))
         body.addView(githubCard,gap())
         val formCard=sectionCard(context,"Private form")
         formCard.addView(text(context,"No name needed. A reply email is optional.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
-        formCard.addView(actionButton(context,"Open private form",true) {openForm()},LinearLayout.LayoutParams(-1,dp(48)))
+        formCard.addView(actionButton(context,"Open private form",true,14f) {openForm()},LinearLayout.LayoutParams(-1,dp(48)))
         body.addView(formCard,gap())
-        if(host.api.hasFeature("owner_room_management")) {
-            val roomCard=sectionCard(context,"Private Feedback room")
-            roomCard.addView(actionButton(context,"Send to private Feedback room",true) {send(edit)},LinearLayout.LayoutParams(-1,dp(48)))
-            body.addView(roomCard,gap())
-        }
     }
     /** The exact block shown in the preview; the server receives it minus the "What will be sent:" header. */
     private fun previewOf(msg:String):String {

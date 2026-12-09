@@ -59,8 +59,28 @@ class ProfileScreen(context:Context):Screen(context) {
         }
         card.addView(name,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         card.addView(text(context,"This is the name your AIs and rooms show for you. It doesn't change how you sign in.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
-        card.addStacked(button(context,"Save name",true) {saveName(name.text.toString())},LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(12)})
+        card.addStacked(button(context,"Save name",true,14f) {saveName(name.text.toString())},LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(12)})
         body.addView(card,LinearLayout.LayoutParams(-1,-2))
+        // Server card: shows where this phone is connected; changing it signs out first.
+        val serverCard=column(context).apply {background=cardFill(context,20);setPadding(dp(16),dp(16),dp(16),dp(16))}
+        val serverHost=try {java.net.URI(host.session.serverUrl.orEmpty()).host ?: "HomeRoom"} catch(_:Exception) {"HomeRoom"}
+        val serverTitle=text(context,"Server",16f,C.text,true)
+        androidx.core.view.ViewCompat.setAccessibilityHeading(serverTitle,true)
+        serverCard.addView(serverTitle,LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
+        serverCard.addView(text(context,"Connected to "+serverHost,14f,C.text),LinearLayout.LayoutParams(-1,-2))
+        serverCard.addView(text(context,"Changing the server signs this phone out. You connect again with a new connection link from your server's connect page.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
+        serverCard.addStacked(button(context,"Change server",false,14f) {confirmChangeServer(serverHost)},LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(12)})
+        body.addView(serverCard,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
+    }
+    private fun confirmChangeServer(serverHost:String) {
+        android.app.AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Change server?").setMessage("This signs this phone out of "+serverHost+". To connect again you will need a new connection link from your server's connect page.").setNegativeButton("Cancel",null).setPositiveButton("Sign out") {_,_->
+            host.scope.launch {
+                host.session.fcmRegisteredToken?.let {token->try {host.api.unregisterPushToken(token)}catch(_:Exception) {}}
+                try {host.api.logout()}catch(_:Exception) {}
+                PushTokenDeletion.request(host.applicationContext)
+                host.session.clear();host.onSignedOut()
+            }
+        }.showTracked()
     }
     private fun saveName(raw:String) {
         val value=raw.trim()

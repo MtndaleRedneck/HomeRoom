@@ -111,6 +111,8 @@ class MainActivity : AppCompatActivity() {
         // member-dots row beneath it (existing Room.members data only).
         headerMeta = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, 0, 0, 0); visibility = View.GONE }
         val titleWrap = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        // In a room the header (title + member row) opens Room info: rename and delete.
+        titleWrap.setOnClickListener { val r = roomScreen; val room = displayedRoom; if (r != null && room != null) openPage("Room info", RoomInfoScreen(this, room)) }
         titleWrap.addView(headerTitle, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         titleWrap.addView(headerMeta, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         header.addView(titleWrap, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
@@ -182,7 +184,7 @@ class MainActivity : AppCompatActivity() {
             // System recreation (font size change): put the Feedback page and its typed draft back.
             restoredDraft?.let {draft ->
                 nav.selectedItemId = R.id.nav_settings
-                openPage("Feedback & bugs", FeedbackScreen(this).also {it.draft=draft})
+                openPage("Feedback", FeedbackScreen(this).also {it.draft=draft})
             }
             UpdateCheck.checkInBackground(scope)
             syncPush()
@@ -512,7 +514,8 @@ class MainActivity : AppCompatActivity() {
         currentPage = state.screen.takeUnless { tabScreens.containsValue(it) }
         roomScreen = state.room
         setHeaderMeta(if (state.room != null) displayedRoom else null)
-        headerTitle.text = state.title
+        // A rename from Room info lands while the room route is on the stack: prefer the live name over the saved title.
+        headerTitle.text = if (state.room != null && displayedRoom != null) displayedRoom!!.name else state.title
         headerBack.visibility = state.backVisible
         headerSearch.visibility = state.searchVisible
         setNavVisible(state.navVisible)
@@ -715,6 +718,23 @@ class MainActivity : AppCompatActivity() {
     fun cacheRooms(rooms: List<Room>) {
         roomCache = rooms
         tryOpenPendingRoom()
+    }
+
+    /** RoomInfoScreen rename: keep the header, the open room and the cached list in step. */
+    fun onRoomRenamed(room: Room) {
+        roomCache = roomCache.map { if (it.id == room.id) room else it }
+        if (displayedRoom?.id == room.id) {
+            displayedRoom = room
+            if (roomScreen != null && currentPage == null) headerTitle.text = room.name
+            else if (currentPage is RoomInfoScreen) headerTitle.text = "Room info"
+        }
+    }
+
+    /** RoomInfoScreen delete: drop the room, pop the info page and close the room. */
+    fun onRoomDeleted(roomId: String) {
+        roomCache = roomCache.filterNot { it.id == roomId }
+        if (currentPage is RoomInfoScreen) closePage()
+        if (displayedRoom?.id == roomId) closeRoom()
     }
 
     fun cachedRooms(): List<Room> = roomCache

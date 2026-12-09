@@ -72,7 +72,11 @@ class SettingsScreen(context:Context):Screen(context) {
         ownerCopy.addView(text(context,owner+" · Owner",18f,C.text,true))
         val server=try {java.net.URI(host.session.serverUrl.orEmpty()).host ?: "HomeRoom"} catch(_:Exception) {"HomeRoom"}
         ownerCopy.addView(text(context,"Connected to "+server,12f,C.muted))
-        ownerCard.addView(ownerCopy,LinearLayout.LayoutParams(0,-2,1f));col.addView(ownerCard,LinearLayout.LayoutParams(-1,dp(84)))
+        ownerCard.addView(ownerCopy,LinearLayout.LayoutParams(0,-2,1f))
+        // Tappable: opens the profile page (picture, name, server).
+        ownerCard.pressIn();ownerCard.focusRing(20)
+        ownerCard.setOnClickListener {host.openPage("Profile",ProfileScreen(context))}
+        col.addView(ownerCard,LinearLayout.LayoutParams(-1,dp(84)))
         val notifications=group("Notifications")
         val enabled=androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
         val push=when { !enabled -> "Off in Android settings";host.session.fcmRegisteredToken==null -> "Not set up";else -> "On · stacked per room" }
@@ -123,7 +127,7 @@ class SettingsScreen(context:Context):Screen(context) {
         accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
         toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
         val feedback=group("Feedback & bugs")
-        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
+        row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback",FeedbackScreen(context))}
         // Locked Updates card (shared cross-app design): rounded surface card
         // with a bold "Updates" header, a state-machine button (accent,
         // rounded 12dp, disabled at 60% alpha while busy), an optional centered
