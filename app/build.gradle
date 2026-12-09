@@ -36,8 +36,8 @@ android {
         minSdk 26
         targetSdk 34
         // versionCode must stay strictly above the live release's (19 at 1.11.3).
-        versionCode 20
-        versionName '1.11.4'
+        versionCode 21
+        versionName '1.11.5'
     }
 
     signingConfigs {
