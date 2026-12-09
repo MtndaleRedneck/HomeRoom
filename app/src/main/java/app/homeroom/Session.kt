@@ -305,10 +305,6 @@ class Session(context: Context) {
         get() = prefs.getString(KEY_FCM_REGISTERED, null)
         set(v) = prefs.edit().putString(KEY_FCM_REGISTERED, v).apply()
 
-    var skippedUpdateTag: String?
-        get() = prefs.getString(KEY_SKIPPED_TAG, null)
-        set(v) = prefs.edit().putString(KEY_SKIPPED_TAG, v).apply()
-
     companion object {
         // One RenewalState per backing store (application): every Session
         // wrapper over the same prefs coordinates renewals through the same
@@ -343,7 +339,6 @@ class Session(context: Context) {
         private const val KEY_OWNER_NAME = "owner_name"
         private const val KEY_SESSION_ID = "session_id"
         private const val KEY_ANCHOR = "anchor:"
-        private const val KEY_SKIPPED_TAG = "skipped_update_tag"
         private const val KEY_FCM_TOKEN = "fcm_token"
         private const val KEY_FCM_REGISTERED = "fcm_registered"
         private const val KEY_SESSION_GENERATION = "session_generation"
