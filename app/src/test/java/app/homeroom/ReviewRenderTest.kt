@@ -118,6 +118,10 @@ class ReviewRenderTest {
     // animation run to rest) drawn with its selection pill and badges.
     @Test fun feedbackScreen() {
         val(c,a)=activity()
-        render(a,FeedbackScreen(a),"Feedback & bugs",null,"feedback")
+        render(a,FeedbackScreen(a),"Feedback",null,"feedback")
+    }
+    @Test fun roomInfoScreen() {
+        val(c,a)=activity()
+        render(a,RoomInfoScreen(a,rooms().first()),"Room info",null,"room-info")
     }
 }
