@@ -2,8 +2,8 @@
 """SYNTHETIC CI stub server for the HomeRoom debug-interaction emulator job.
 
 NOT a mock of production behavior. Every payload is canned, marked synthetic,
-and exists only so the debug build on the emulator can reach the restored
-private12 wiring (Room tools menu, settings rows, decision review flow) with
+and exists only so the debug build on the emulator can reach the owner-room
+wiring (Room tools menu, settings rows, decision review flow) with
 all five server feature flags advertised. Request log (JSONL) lets the
 workflow assert exactly which stub endpoints the app called. The debug-only
 cleartext overlay confines this to the debug variant; release stays
@@ -57,8 +57,8 @@ ROOMS = {
     ]
 }
 
-# Finite ask-all responses so the interaction pass exercises the reconstructed
-# private12 ask-all flow end-to-end against the stub (synthetic flow only).
+# Finite ask-all responses so the interaction pass exercises the ask-all
+# flow end-to-end against the stub (synthetic flow only).
 AIS = {
     "ais": [
         {

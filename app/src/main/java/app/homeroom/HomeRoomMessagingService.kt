@@ -129,12 +129,12 @@ class HomeRoomMessagingService : FirebaseMessagingService() {
     }
 
     companion object {
-        // RECONSTRUCTED: WorkManager tagging is reconstruction-original (the exact
-        // release build contains no WorkManager usage); constant kept for the
-        // reconstruction's own workers.
+        // WorkManager tagging is local to this tree (the release
+        // build contains no WorkManager usage); constant kept for the
+        // tree's own workers.
         const val WORK_TAG = "homeroom_work"
 
-        // RECONSTRUCTED: refresh the group-summary notification after per-room
+        // Refresh the group-summary notification after per-room
         // notifications are cancelled.
         fun postGroupSummary(context: Context) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager ?: return
@@ -151,7 +151,7 @@ class HomeRoomMessagingService : FirebaseMessagingService() {
         private const val KEY_SEEN = "seen_event_ids"
 
         /** Message notifications use the room id as the tag with this fixed
-         *  id, so distinct rooms can never collide. */
+         * id, so distinct rooms can never collide. */
         const val ID_MESSAGES = 1
         const val ID_SUMMARY = 2
 

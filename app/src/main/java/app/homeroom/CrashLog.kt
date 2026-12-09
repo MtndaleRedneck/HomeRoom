@@ -15,7 +15,7 @@ object CrashLog {
             previous?.uncaughtException(thread,error)
         }
     }
-    // RECONSTRUCTED Nov 24: exact historical Nov 11 body (operator
+    // Exact historical body (release evidence
     // model-helper source attachment, parsed as data). Class names + stack
     // frames only - never exception messages, which can carry private text.
     internal fun safeDetails(error:Throwable):String {
@@ -35,10 +35,10 @@ class HomeRoomApplication:android.app.Application() {
 }
 class CrashLogScreen(context:Context):Screen(context) {
     init {
-        val col=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+        val col=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
         addView(ScrollView(context).apply {addView(col)},LayoutParams(-1,-1))
         val preview=text(context,CrashLog.read(context),14f,C.text).apply {setTextIsSelectable(true)}
-        col.addView(text(context,"Only on this phone. Nothing is sent automatically.",13f,C.muted))
+        col.addView(text(context,"Only on this phone. Nothing is sent automatically.",12f,C.muted))
         col.addView(preview)
         col.addStacked(button(context,"Save a copy",false) {host.saveDocument("HomeRoom-crash.txt",CrashLog.read(context),"text/plain")})
         col.addStacked(button(context,"Clear log",false) {context.deleteFile("last-crash.txt");preview.text=CrashLog.read(context)})

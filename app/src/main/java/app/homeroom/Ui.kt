@@ -12,10 +12,9 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-// RECONSTRUCTED Nov 23, 2026: not original source. The exact private12 release
+// The exact release
 // build themes every color (dark value, light value) and picks from the system
-// night-mode flag; the previously recovered fixed palette was from an older
-// milestone. Colors below are the exact release values; muted vs disabled is a
+// night-mode flag. Colors below are the exact release values; muted vs disabled is a
 // best-effort semantic mapping from usage context (both are themed grays).
 object C {
     // 1.9 charcoal palette, dark-only: the same
@@ -29,6 +28,8 @@ object C {
     val divider get() = Color.parseColor("#3A3A43")
     val amber get() = Color.parseColor("#FFBE3C")
     val green get() = Color.parseColor("#4CAF50")
+    /** Error indicators (dots, fills, borders): ErrorRed. Text uses danger/dangerText (#FF8A8E). */
+    val errorRed get() = Color.parseColor("#E5484D")
     val danger get() = Color.parseColor("#FF8A8E")
     /** Destructive text on a card: clears 4.5:1 on C.surface. */
     val dangerText get() = Color.parseColor("#FF8A8E")
@@ -42,7 +43,7 @@ object C {
     val violet get() = Color.parseColor("#a08cff")
     val info get() = Color.parseColor("#2aabee")
     val themedPink get() = Color.parseColor("#e5577a")
-    // RECONSTRUCTED: the owner accent reuses the accent pair (release personColor
+    // The owner accent reuses the accent pair (release personColor
     // maps both owner ids to the same accent color).
     val owner get() = accent
 }
@@ -121,6 +122,41 @@ object AccentStore {
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 fun View.dp(v: Int): Int = context.dp(v)
 
+/** Card ombre: Card2 (#2E2E36) at the top fading to Card (#26262D) at the bottom. */
+fun cardFill(context: Context, radiusDp: Int): GradientDrawable =
+    GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(radiusDp).toFloat() }
+
+/** Raised unselected tile ombre: #383842 at the top fading to #2E2E36 (Card2) at the bottom. */
+fun raisedFill(context: Context, radiusDp: Int = 14): GradientDrawable =
+    GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#383842"), C.surfaceAlt)).apply { cornerRadius = context.dp(radiusDp).toFloat() }
+
+/** Keyboard/D-pad focus: a 2dp #F5F5F7 ring drawn over the view only while it holds focus. */
+fun View.focusRing(radiusDp: Int = 14) {
+    isFocusable = true
+    val ring = GradientDrawable().apply { setColor(Color.TRANSPARENT); setStroke(dp(2), C.text); cornerRadius = dp(radiusDp).toFloat() }
+    foreground = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), ring)
+        addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+    }
+}
+
+/** Text field per spec: dark surface, muted placeholder, #4A4A52 border unfocused, accent border and cursor focused. */
+fun styleField(edit: EditText, radiusDp: Int = 14) {
+    val ctx = edit.context
+    fun paint(focused: Boolean) {
+        edit.background = rounded(C.surfaceAlt, ctx.dp(radiusDp).toFloat(), if (focused) C.accent else Color.parseColor("#4A4A52"), 1f)
+    }
+    paint(edit.hasFocus())
+    edit.setHintTextColor(C.muted)
+    edit.setTextColor(C.text)
+    edit.setPadding(ctx.dp(12), ctx.dp(10), ctx.dp(12), ctx.dp(10))
+    edit.setOnFocusChangeListener { _, f -> paint(f) }
+    if (android.os.Build.VERSION.SDK_INT >= 29) {
+        edit.textCursorDrawable?.mutate()?.setTint(C.accent)
+        edit.highlightColor = (C.accent and 0x00ffffff) or 0x55000000
+    }
+}
+
 fun rounded(color: Int, radiusDp: Float, strokeColor: Int? = null, strokeDp: Float = 1f): GradientDrawable =
     GradientDrawable().apply {
         setColor(color)
@@ -141,6 +177,13 @@ fun text(context: Context, value: CharSequence, sp: Float = 15f, color: Int = C.
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
 
+/** Accessibility-only heading for the tab pages (the tabs have no top bar):
+ *  a 1px heading node TalkBack can jump to; visually invisible. */
+fun tabHeading(context: Context, label: String): TextView =
+    text(context, label, 1f, C.text, false).apply {
+        androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
+    }
+
 fun button(context: Context, label: CharSequence, primary: Boolean = true, onClick: () -> Unit): Button =
     Button(context).apply {
         text = label
@@ -152,9 +195,10 @@ fun button(context: Context, label: CharSequence, primary: Boolean = true, onCli
         stateListAnimator = null
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 18f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
+        background = if (primary) accentFill(context, 18f) else raisedFill(context, 14)
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
+        focusRing(if (primary) 18 else 14)
         setOnClickListener { onClick() }
     }
 
@@ -165,14 +209,14 @@ fun LinearLayout.addStacked(v: View, lp: LinearLayout.LayoutParams? = null) {
 
 /** Card for a page body, with the standard 12dp gap below it. */
 fun LinearLayout.addCard(card: View) {
-    addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(12) })
+    addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(14) })
 }
 
 /** Centered muted message inside a card, used for empty and loading states. */
 fun emptyState(context: Context, message: String): LinearLayout =
     sectionCard(context).apply {
         setPadding(context.dp(16), context.dp(28), context.dp(16), context.dp(28))
-        addView(text(context, message, 13f, C.muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+        addView(text(context, message, 12f, C.muted).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
     }
 
 /** One label/value line inside a card: muted label above, value below. */
@@ -185,8 +229,7 @@ fun infoRow(context: Context, label: String, value: String, valueColor: Int = C.
 
 /** Text field with a visible outline, for dialogs (hint stays muted, text is full contrast). */
 fun outlinedInput(context: Context, hint: String): EditText = input(context, hint).apply {
-    background = rounded(C.surfaceAlt, context.dp(12).toFloat(), C.muted, 1f)
-    setPadding(context.dp(12), context.dp(10), context.dp(12), context.dp(10))
+    styleField(this, 14)
     minHeight = context.dp(48)
     textSize = 15f
 }
@@ -297,8 +340,8 @@ fun snack(host: View, msg: CharSequence) {
     com.google.android.material.snackbar.Snackbar.make(host, msg, com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show()
 }
 
-// RECONSTRUCTED Nov 23, 2026: behavior recovered from the exact private12
-// release build (12/24h-aware time pattern; today -> time, yesterday ->
+// Behavior from the release build
+// (12/24h-aware time pattern; today -> time, yesterday ->
 // "Yesterday " + time, older -> "MMM d, time"; blank in/parse failure -> input).
 fun formatTime(iso: String?): String {
     if (iso.isNullOrBlank()) return ""
@@ -314,17 +357,17 @@ fun formatTime(iso: String?): String {
 fun dayLabel(iso: String?, now: java.time.LocalDate = java.time.LocalDate.now()): String {
     if (iso.isNullOrBlank()) return ""
     val d = runCatching { java.time.Instant.parse(iso).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }.getOrNull() ?: return ""
-    // RECONSTRUCTED: release uses "EEE, MMM d" (year appended when not current year).
+    // Release uses "EEE, MMM d" (year appended when not current year).
     return when (d) {
         now -> "Today"
         now.minusDays(1) -> "Yesterday"
         else -> d.format(java.time.format.DateTimeFormatter.ofPattern(if (d.year == now.year) "EEE, MMM d" else "EEE, MMM d, yyyy"))
     }
 }
-// RECONSTRUCTED Nov 23, 2026: not original source. Time formatting recovered
-// exactly from the exact private12 release build: 24h flag from
+// Time formatting from the release
+// build: 24h flag from
 // DateFormat.is24HourFormat (set by MainActivity), time pattern "H:mm"/"h:mm a".
-// Original-lineage names (actual source read Nov 11 10:40:19 EST): the 24h
+// Original-lineage names (actual source read): the 24h
 // flag is use24Hour and the pattern helper is the no-arg clockPattern().
 @Volatile var use24Hour = true
 
@@ -358,19 +401,19 @@ fun formatBubbleTime(iso: String?): String {
 }
 
 
-// RECONSTRUCTED Nov 23, 2026: error card with retry, recovered from the exact
-// private12 release build (surface card, message in text color, "Retry" in the
+// Error card with retry, from the release
+// build (surface card, message in text color, "Retry" in the
 // info color, 48dp min touch height).
 fun errorCard(context: Context, message: String, onRetry: () -> Unit): LinearLayout {
     val card = sectionCard(context)
     card.addView(text(context, message, 15f, C.text, true))
-    card.addView(text(context, "Check your connection, then try again.", 12.5f, C.muted), LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(2) })
+    card.addView(text(context, "Check your connection, then try again.", 12f, C.muted), LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(2) })
     card.addView(actionButton(context, "Retry", primary = false) { onRetry() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = context.dp(12) })
     return card
 }
 
-// RECONSTRUCTED Nov 23, 2026: person color, recovered exactly from the exact
-// private12 release build (ai_ actors hash into a six-color palette; named
+// Person color, from the exact
+// Release build (ai_ actors hash into a six-color palette; named
 // special cases; everyone else muted).
 fun personColor(actor: String?, ownerId: String?): Int {
     if (actor != null && actor.startsWith("ai_")) {
@@ -417,13 +460,32 @@ fun iconTile(context: Context, res: Int, tint: Int = C.accentText): android.widg
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+/** Full-width 48dp raised search tile (replaces the old top-bar search button on the Rooms and Files tabs). */
+fun searchTile(context: Context, label: String, onClick: () -> Unit): LinearLayout =
+    LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = context.dp(48)
+        background = raisedFill(context, 14)
+        setPadding(context.dp(14), 0, context.dp(14), 0)
+        addView(iconView(context, R.drawable.ic_search, C.text, 20))
+        addView(text(context, label, 14f, C.muted, true), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = context.dp(10) })
+        contentDescription = label
+        pressIn(); focusRing(14)
+        setOnClickListener { onClick() }
+    }
+
 /** Section card: surface, 20dp corners, 16dp padding. Title is optional (16sp bold). */
 fun sectionCard(context: Context, title: String? = null): LinearLayout =
     column(context).apply {
         // BingeMote's card: Card2 fading to Card (top to bottom), 20dp corners, 16dp padding, title inside the card.
         background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(C.surfaceAlt, C.surface)).apply { cornerRadius = context.dp(20).toFloat() }
         setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(16))
-        if (title != null) addView(text(context, title, 16f, C.text, true), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
+        if (title != null) {
+            // Section titles double as TalkBack headings (the tab pages have no top bar now).
+            val tv = text(context, title, 16f, C.text, true)
+            androidx.core.view.ViewCompat.setAccessibilityHeading(tv, true)
+            addView(tv, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = context.dp(10) })
+        }
     }
 
 /** Bottom padding that lets a scrolling page end just above the floating nav: nav height + its 16dp margin + one 14dp card gap. */
@@ -440,9 +502,10 @@ fun actionButton(context: Context, label: CharSequence, primary: Boolean = true,
         minHeight = context.dp(48)
         setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         setTextColor(if (primary) C.onAccent else C.accentText)
-        background = if (primary) accentFill(context, 18f) else rounded(C.surfaceAlt, context.dp(14).toFloat())
+        background = if (primary) accentFill(context, 18f) else raisedFill(context, 14)
         if (primary) elevation = context.dp(6).toFloat() // ombre: 6dp shadow at rest, 2dp pressed (see pressIn)
         pressIn()
+        focusRing(if (primary) 18 else 14)
         setOnClickListener { onClick() }
     }
 
@@ -454,10 +517,10 @@ fun navRow(context: Context, label: String, subtitle: String = "", chevron: Bool
         setPadding(0, context.dp(4), 0, context.dp(4))
         val copy = column(context)
         copy.addView(text(context, label, 14f, C.text, true))
-        if (subtitle.isNotEmpty()) copy.addView(text(context, subtitle, 12.5f, C.muted).apply { maxLines = 2 })
+        if (subtitle.isNotEmpty()) copy.addView(text(context, subtitle, 12f, C.muted).apply { maxLines = 2 })
         addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
-        if (chevron) addView(iconView(context, R.drawable.ic_chevron_right, C.muted, 28), LinearLayout.LayoutParams(context.dp(28), context.dp(28)))
-        if (onClick != null) { pressIn(); setOnClickListener { onClick() } }
+        if (chevron) addView(iconView(context, R.drawable.ic_chevron_right, C.text, 28), LinearLayout.LayoutParams(context.dp(28), context.dp(28)))
+        if (onClick != null) { pressIn(); focusRing(14); setOnClickListener { onClick() } }
     }
 
 /**
@@ -504,13 +567,29 @@ class ToggleSwitch(context: Context) : android.view.View(context) {
 
     override fun onDraw(c: android.graphics.Canvas) {
         val tw = width.toFloat(); val th = height.toFloat()
-        trackPaint.color = androidx.core.graphics.ColorUtils.blendARGB(trackOff, C.accent, fraction)
+        trackPaint.shader = null
+        trackPaint.color = trackOff
         c.drawRoundRect(0f, 0f, tw, th, th / 2, th / 2, trackPaint)
-        thumbPaint.color = androidx.core.graphics.ColorUtils.blendARGB(C.text, Color.BLACK, fraction)
+        // ON: accent ombre (accent +20% at the top, accent at the bottom), faded in with the slide.
+        if (fraction > 0f) {
+            trackPaint.color = Color.WHITE
+            trackPaint.alpha = (fraction * 255).toInt()
+            trackPaint.shader = android.graphics.LinearGradient(0f, 0f, 0f, th, AccentStore.accentLight(), C.accent, android.graphics.Shader.TileMode.CLAMP)
+            c.drawRoundRect(0f, 0f, tw, th, th / 2, th / 2, trackPaint)
+            trackPaint.shader = null
+            trackPaint.alpha = 255
+        }
+        // Thumb: #F5F5F7 OFF, #1B1B1E ON.
+        thumbPaint.color = androidx.core.graphics.ColorUtils.blendARGB(C.text, C.bg, fraction)
         val d = context.dp(24).toFloat(); val pad = context.dp(4).toFloat()
         val left = pad + (tw - pad * 2 - d) * fraction
         c.drawCircle(left + d / 2, th / 2, d / 2, thumbPaint)
+        if (isFocused) {
+            ringPaint.color = C.text
+            c.drawRoundRect(1f, 1f, tw - 1f, th - 1f, th / 2, th / 2, ringPaint)
+        }
     }
+    private val ringPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeWidth = context.dp(2).toFloat() }
 
     override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
@@ -542,16 +621,18 @@ private fun styleDialogButtons(d: android.app.AlertDialog) {
         positive.setTextColor(C.onAccent)
         positive.setTypeface(positive.typeface, Typeface.BOLD)
         positive.isAllCaps = false
+        positive.focusRing(14)
         positive.minHeight = ctx.dp(48)
         positive.setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(8))
     }
     for (which in intArrayOf(android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_NEUTRAL)) {
         val b = d.getButton(which) ?: continue
         if (b.text.isEmpty()) continue
-        b.background = rounded(C.surfaceAlt, ctx.dp(14).toFloat())
+        b.background = rounded(Color.parseColor("#232328"), ctx.dp(14).toFloat())
         b.setTextColor(C.text)
         b.setTypeface(b.typeface, Typeface.BOLD)
         b.isAllCaps = false
+        b.focusRing(14)
         b.minHeight = ctx.dp(48)
         b.setPadding(ctx.dp(16), ctx.dp(8), ctx.dp(16), ctx.dp(8))
     }

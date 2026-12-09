@@ -25,7 +25,7 @@ class SearchScreen(context:Context,private val roomId:String?=null):Screen(conte
     init {
         val root=column(context)
         val wrap=LinearLayout(context).apply {setPadding(dp(16),dp(8),dp(16),dp(8))}
-        query.setSingleLine();query.background=rounded(C.surfaceAlt,dp(24).toFloat());query.setPadding(dp(16),0,dp(16),0);query.imeOptions=EditorInfo.IME_ACTION_SEARCH
+        query.setSingleLine();styleField(query,14);query.imeOptions=EditorInfo.IME_ACTION_SEARCH
         wrap.addView(query,LinearLayout.LayoutParams(-1,dp(48)));root.addView(wrap)
         query.addTextChangedListener(object:android.text.TextWatcher {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int) {}
@@ -71,9 +71,9 @@ class SearchScreen(context:Context,private val roomId:String?=null):Screen(conte
         override fun onBindViewHolder(holder:RecyclerView.ViewHolder,index:Int) {
             val hit=hits[index];val cell=holder.itemView as LinearLayout;cell.removeAllViews()
             val room=host.cachedRooms().firstOrNull {it.id==hit.roomId}
-            cell.addView(text(context,(room?.name ?: hit.roomName)+" · "+formatRoomTime(hit.createdAt),13f,C.muted,true))
+            cell.addView(text(context,(room?.name ?: hit.roomName)+" · "+formatRoomTime(hit.createdAt),12f,C.muted,true))
             val value=android.text.SpannableString(hit.excerpt)
-            // RECONSTRUCTED: when the server omits the range, find the query in the excerpt.
+            // When the server omits the range, find the query in the excerpt.
             val start=if(hit.matchStart>=0) hit.matchStart else if(currentQuery.isNotEmpty()) hit.excerpt.indexOf(currentQuery,ignoreCase=true) else -1
             val length=if(hit.matchLength>0) hit.matchLength else if(start>=0) currentQuery.length else 0
             if(start>=0 && length>0 && start+length<=value.length)value.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD),start,start+length,0)

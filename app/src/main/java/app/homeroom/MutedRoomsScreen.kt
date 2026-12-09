@@ -8,7 +8,7 @@ import kotlinx.coroutines.launch
 class MutedRoomsScreen(context:Context):Screen(context) {
     private val body=column(context)
     private var loading=false
-    init {body.setPadding(dp(16),dp(12),dp(16),dp(24));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
+    init {body.setPadding(dp(16),0,dp(16),dp(16));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {load()}
     private fun load() {
         if(loading)return

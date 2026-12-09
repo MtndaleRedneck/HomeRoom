@@ -16,7 +16,7 @@ class SettingsScreen(context:Context):Screen(context) {
     private var devicesLoaded=false
     private var rooms=listOf<Room>()
     init {
-        col.setPadding(dp(16),dp(8),dp(16),navClearancePx(context))
+        col.setPadding(dp(16),dp(12),dp(16),navClearancePx(context))
         addView(ScrollView(context).apply {addView(col)},LayoutParams(-1,-1))
     }
     override fun onShow() {
@@ -45,10 +45,10 @@ class SettingsScreen(context:Context):Screen(context) {
         divide(card)
         val line=navRow(context,title,subtitle,chevron=trailing=="›",onClick=click)
         if(icon!=null) line.addView(iconTile(context,icon),0,LinearLayout.LayoutParams(dp(36),dp(36)).apply {rightMargin=dp(12)})
-        if(trailing=="link") line.addView(iconView(context,R.drawable.ic_open_link,C.muted,24),LinearLayout.LayoutParams(dp(24),dp(24)))
+        if(trailing=="link") line.addView(iconView(context,R.drawable.ic_open_link,C.text,24),LinearLayout.LayoutParams(dp(24),dp(24)))
         else if(trailing!=null && trailing!="›") {
             if(trailing=="Retry") line.addView(actionButton(context,"Retry",primary=false) {click?.invoke()},LinearLayout.LayoutParams(-2,dp(48)).apply {leftMargin=dp(8)})
-            else line.addView(text(context,trailing,12.5f,if(trailing=="Remove") C.dangerText else C.accentText,true).apply {gravity=Gravity.CENTER;minHeight=dp(48);setPadding(dp(12),0,dp(4),0)})
+            else line.addView(text(context,trailing,12f,if(trailing=="Remove") C.dangerText else C.accentText,true).apply {gravity=Gravity.CENTER;minHeight=dp(48);setPadding(dp(12),0,dp(4),0)})
         }
         card.addView(line,LinearLayout.LayoutParams(-1,-2))
     }
@@ -65,13 +65,13 @@ class SettingsScreen(context:Context):Screen(context) {
     private fun rebuild() {
         col.removeAllViews()
         val owner=host.session.ownerName ?: "You"
-        val ownerCard=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;background=rounded(C.surface,dp(16).toFloat());setPadding(dp(16),dp(12),dp(16),dp(12))}
+        val ownerCard=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;background=cardFill(context,20);setPadding(dp(16),dp(12),dp(16),dp(12))}
         // 1.9: square avatar tile (rounded corners) instead of the circle.
         ownerCard.addView(text(context,owner.take(1),22f,C.onAccent,true).apply {gravity=Gravity.CENTER;background=accentFill(context,14f)},LinearLayout.LayoutParams(dp(44),dp(44)).apply {rightMargin=dp(12)})
         val ownerCopy=column(context)
         ownerCopy.addView(text(context,owner+" · Owner",18f,C.text,true))
         val server=try {java.net.URI(host.session.serverUrl.orEmpty()).host ?: "HomeRoom"} catch(_:Exception) {"HomeRoom"}
-        ownerCopy.addView(text(context,"Connected to "+server,13f,C.muted))
+        ownerCopy.addView(text(context,"Connected to "+server,12f,C.muted))
         ownerCard.addView(ownerCopy,LinearLayout.LayoutParams(0,-2,1f));col.addView(ownerCard,LinearLayout.LayoutParams(-1,dp(84)))
         val notifications=group("Notifications")
         val enabled=androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
@@ -89,17 +89,13 @@ class SettingsScreen(context:Context):Screen(context) {
             val current=device.isCurrent(host.session.sessionId)
             row(sessions,(if(current) "This phone" else device.label.ifBlank {"Device"}),if(current) "Active now" else device.lastUsed?.let {"Last used "+formatRoomTime(it)} ?: "Last use not recorded",if(current) null else "Remove",R.drawable.ic_phone,if(current) null else { {confirmRemove(device)} })
         }
-        // Restored from d5.java: the Privacy section row opens App lock and
+        // The Privacy section row opens App lock and
         // privacy (the screen and gate machinery already exist; only the
         // entry was missing from Settings).
         val privacy=group("Privacy")
         row(privacy,"App lock and privacy","","›",R.drawable.ic_lock) {host.openPage("App lock and privacy",PrivacyScreen(context))}
-        // One card: the accent swatches, then Vibrate underneath (no descriptions).
-        val accentSection=group("Accent color")
-        accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
-        toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
         val app=group("App")
-        // private12 parity, settings rows verified against the release's own
+        // Settings rows verified against the release's own
         // targets (K0/Y4 handlers): "Activity" -> D1(true), "Needs you" ->
         // D1(false) [our DashboardScreen(activityLog) carries the same boolean];
         // "AI team" -> w5 [strings match TeamScreen]; "AI guide" -> T0 mode 1
@@ -113,15 +109,19 @@ class SettingsScreen(context:Context):Screen(context) {
         row(app,"Connection and features","","›",R.drawable.ic_info) {host.openPage("Connection and features",StatusScreen(context))}
         row(app,"Outgoing messages","","›",R.drawable.ic_send) {host.openPage("Outgoing messages",OutboxScreen(context))}
         row(app,"Unsent attachments","","›",R.drawable.ic_upload) {host.openPage("Unsent attachments",StagedUploadsScreen(context))}
-        // Release rows "Add room" and "Archived rooms" have no reconstructed
-        // flow and are intentionally not offered (tracked gaps, not wired).
+        // Release rows "Add room" and "Archived rooms" have no flow here
+        // and are intentionally not offered (tracked gaps, not wired).
         // 1.7 (bring the Settings list in line with the other
         // apps): the shared bottom arrangement is Sign out, then a Feedback &
         // bugs card, then the Updates card ALWAYS last (a locked rule; the
         // old order had Sign out below Updates, a known exception to
         // fix on a later update).
-        val signout=text(context,"Sign out",14f,C.dangerText,true).apply {gravity=Gravity.CENTER;background=rounded(C.surface,dp(16).toFloat());pressIn();setOnClickListener {confirmSignOut()}}
+        val signout=text(context,"Sign out",14f,C.dangerText,true).apply {gravity=Gravity.CENTER;background=raisedFill(context,14);pressIn();focusRing(14);setOnClickListener {confirmSignOut()}}
         col.addView(signout,LinearLayout.LayoutParams(-1,dp(48)).apply {topMargin=dp(14)})
+        // Bottom three cards, locked order: Accent color (with Vibrate), Feedback & bugs, Updates. One card: the accent swatches, then Vibrate underneath (no descriptions).
+        val accentSection=group("Accent color")
+        accentSection.addView(buildAccentPicker(),LinearLayout.LayoutParams(-1,-2))
+        toggleRow(accentSection,"Vibrate on press","",Haptics.on(context)) {on->Haptics.set(context,on)}
         val feedback=group("Feedback & bugs")
         row(feedback,"Send feedback, report a bug, or suggest a feature","","›",R.drawable.ic_chats) {host.openPage("Feedback & bugs",FeedbackScreen(context))}
         // Locked Updates card (shared cross-app design): rounded surface card
@@ -138,7 +138,6 @@ class SettingsScreen(context:Context):Screen(context) {
         val btnLabel=when {
             UpdateCheck.state==UpdateCheck.State.CHECKING -> "Checking..."
             UpdateCheck.state==UpdateCheck.State.DOWNLOADING -> "Downloading... ${UpdateCheck.progress}%"
-            update -> "Update ${UpdateCheck.latestTag?.let {UpdateCheck.displayVersion(it)} ?: ""}"
             else -> "Check for updates"
         }
         val checkBtn=text(context,btnLabel,14f,C.onAccent,true).apply {
@@ -156,28 +155,19 @@ class SettingsScreen(context:Context):Screen(context) {
         }
         updateBtn=checkBtn
         updatesCard.addView(checkBtn,LinearLayout.LayoutParams(-1,dp(48)))
+        // Shared pattern (same in every app): button, 8dp gap, then ONE bottom row. Version bottom-left, the check result bottom-right.
         val status=when {
             update -> "Version ${UpdateCheck.latestTag?.let {UpdateCheck.displayVersion(it)} ?: ""} is available."
             UpdateCheck.state==UpdateCheck.State.CHECK_FAILED -> "Couldn't check right now. Try again later."
             UpdateCheck.state==UpdateCheck.State.DOWNLOAD_FAILED -> "The download didn't finish. Try again."
-            UpdateCheck.state==UpdateCheck.State.NEEDS_PERMISSION -> "Allow installs from HomeRoom in Android's screen, then tap Install again."
+            UpdateCheck.state==UpdateCheck.State.NEEDS_PERMISSION -> "Allow installs from HomeRoom in Android's screen, then tap Check for updates again."
+            UpdateCheck.state==UpdateCheck.State.UP_TO_DATE -> "You're up to date."
             else -> ""
-        }
-        // "You're up to date." is NOT a status line here: per the locked shared
-        // design it sits on the version row, level with the version, and
-        // reverts after 5 seconds.
-        if(status.isNotEmpty()) {
-            updatesCard.addView(text(context,status,12.5f,C.muted).apply {gravity=Gravity.CENTER},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
-        }
-        val notes=UpdateCheck.latestNotes
-        if(update && !notes.isNullOrBlank()) {
-            updatesCard.addView(text(context,"What's new in ${UpdateCheck.latestTag?.let {UpdateCheck.displayVersion(it)} ?: ""}",14f,C.text,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
-            updatesCard.addView(text(context,notes,12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(4)})
         }
         val versionRow=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL}
         versionRow.addView(text(context,"Version "+BuildConfig.VERSION_NAME,12f,C.muted),LinearLayout.LayoutParams(0,-2,1f))
+        if(status.isNotEmpty()) versionRow.addView(text(context,status,12f,C.muted).apply {gravity=Gravity.END;textAlignment=android.view.View.TEXT_ALIGNMENT_VIEW_END},LinearLayout.LayoutParams(0,-2,1.6f))
         if(UpdateCheck.state==UpdateCheck.State.UP_TO_DATE) {
-            versionRow.addView(text(context,"You're up to date.",12f,C.muted))
             // The 5-second rule, made visible: UpdateCheck flips back to IDLE
             // on its own timer (which only refreshes the nav dot), so repaint
             // just after to actually drop the line while the screen stays open.
@@ -193,7 +183,7 @@ class SettingsScreen(context:Context):Screen(context) {
         }
         updatesCard.addView(versionRow,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         col.addView(updatesCard,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
-        // NOTE: an earlier reconstruction called a backdrop refresh here; no
+        // NOTE: an earlier version called a backdrop refresh here; no
         // backdrop exists in the exact release build evidence, so it was removed.
     }
     /** The accent picker grid: eight swatches in two rows of four, selected gets a ring with a gap. */
@@ -214,6 +204,7 @@ class SettingsScreen(context:Context):Screen(context) {
             frame.addView(dot,android.widget.FrameLayout.LayoutParams(dp(32),dp(32),Gravity.CENTER))
             frame.contentDescription=name+if(selected) ", selected" else ""
             frame.pressIn()
+            frame.focusRing(24)
             frame.setOnClickListener {
                 if(!AccentStore.currentHex().equals(hex,ignoreCase=true)) {
                     AccentStore.set(context,hex)
@@ -235,7 +226,7 @@ class SettingsScreen(context:Context):Screen(context) {
     private fun toggleRow(card:LinearLayout,title:String,subtitle:String,on:Boolean,onToggle:(Boolean)->Unit) {
         divide(card)
         val line=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;minimumHeight=dp(48);setPadding(0,dp(4),0,dp(4))}
-        val copy=column(context);copy.addView(text(context,title,15f,C.text,true));if(subtitle.isNotEmpty()) copy.addView(text(context,subtitle,12.5f,C.muted).apply {maxLines=2})
+        val copy=column(context);copy.addView(text(context,title,15f,C.text,true));if(subtitle.isNotEmpty()) copy.addView(text(context,subtitle,12f,C.muted).apply {maxLines=2})
         line.addView(copy,LinearLayout.LayoutParams(0,-2,1f).apply {rightMargin=dp(12)})
                 val sw=ToggleSwitch(context).apply {
             contentDescription=title
@@ -252,6 +243,7 @@ class SettingsScreen(context:Context):Screen(context) {
         // buzzes, so every activation (row tap or direct switch tap) buzzes
         // exactly once.
         line.pressIn(haptic=false)
+        line.focusRing(14)
         card.addView(line,LinearLayout.LayoutParams(-1,-2))
     }
     private fun confirmRemove(device:OwnerDevice) {

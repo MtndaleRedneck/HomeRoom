@@ -6,7 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-// Session-level staged-upload store behavior (I2 migration constraints):
+// Session-level staged-upload store behavior :
 // local_id-keyed 2-arg save/remove, stable legacy normalization, and
 // malformed-store write blocking that preserves the raw content.
 @RunWith(RobolectricTestRunner::class)

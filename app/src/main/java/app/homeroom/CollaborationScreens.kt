@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 /** Explicit decisions never execute a callback or grant another service access. */
 class DecisionScreen(context:Context,private val decisionId:String):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private val service=V15Api(host.api)
     private var busy=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
@@ -24,7 +24,7 @@ class DecisionScreen(context:Context,private val decisionId:String):Screen(conte
         val c=sectionCard(context)
         c.addView(text(context,card.title,18f,C.text,true))
         c.addView(text(context,card.proposal,15f,C.text).apply {setTextIsSelectable(true)},LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
-        c.addView(text(context,"State: "+card.state+" · "+card.effect.replace('_',' '),12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
+        c.addView(text(context,"State: "+card.state+" · "+card.effect.replace('_',' '),12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
         body.addCard(c)
         body.addCard(sectionCard(context).apply {addView(text(context,"A choice needs a separate confirmation. It does not send messages, spend money or approve keys/rules.",13.5f,C.text))})
         if(card.state!="open")return
@@ -54,7 +54,7 @@ class DecisionScreen(context:Context,private val decisionId:String):Screen(conte
     }
 }
 internal class DecisionConfirmScreen(context:Context,private val card:DecisionCard,private val choice:DecisionOption,private val confirmation:String,private val expires:String):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private val actionId=clientId()
     private var busy=false
     private var done=false
@@ -139,11 +139,11 @@ internal fun recordedCard(context:Context,label:String,outcome:ReceiptOutcome.Re
     val card=sectionCard(context,"Answer recorded")
     card.addView(text(context,label+(outcome.confirmedAt?.let {"\n"+(formatTime(it).ifBlank {it})} ?: ""),15f,C.text))
     val receiptLine=outcome.answerId?.let {"Server receipt: "+it+"."} ?: "The server confirmed this answer but sent no receipt details."
-    card.addView(text(context,receiptLine+" This is not proof that an outside action happened.",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=context.dp(8)})
+    card.addView(text(context,receiptLine+" This is not proof that an outside action happened.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=context.dp(8)})
     return card
 }
 class TeamScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {load()}
     override fun poll() {load()}
@@ -156,22 +156,22 @@ class TeamScreen(context:Context):Screen(context) {
     }}
     internal fun render(data:JSONObject) {
         body.removeAllViews()
-        body.addCard(sectionCard(context).apply {addView(text(context,"Work status is AI-reported. A check-in is not proof work finished or a message was read.",13f,C.muted))})
+        body.addCard(sectionCard(context).apply {addView(text(context,"Work status is AI-reported. A check-in is not proof work finished or a message was read.",12f,C.muted))})
         if(data.requiredArray("actors").length()==0)body.addCard(emptyState(context,"No AIs are linked yet."))
         for(ai in data.requiredArray("actors").objects()) {
             val card=sectionCard(context)
             card.addView(text(context,ai.optString("display_name").ifBlank {ai.getString("actor")},17f,C.text,true))
-            card.addView(text(context,"Last check-in: "+(ai.nullableString("last_authenticated_at")?.let {formatTime(it).ifBlank {it}} ?: "Unknown"),12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(2)})
+            card.addView(text(context,"Last check-in: "+(ai.nullableString("last_authenticated_at")?.let {formatTime(it).ifBlank {it}} ?: "Unknown"),12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(2)})
             val state=ai.optJSONObject("work_state")
             card.addView(text(context,if(ai.optBoolean("stale") || state==null)"AI-reported: stale or unknown" else "AI-reported: "+state.optString("state")+"\n"+state.optString("summary"),14f,C.text),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(8)})
             state?.nullableString("waiting_on")?.let {card.addView(text(context,"Waiting on: "+it,14f,C.amber))}
             val ack=ai.optJSONObject("guide_ack")
-            card.addView(text(context,if(ack==null)"Guide: no acknowledgment recorded" else "Guide v"+ack.optInt("version")+" · "+(ack.nullableString("acknowledged_at")?.let {formatTime(it).ifBlank {it}} ?: "Time unknown")+if(ack.optBoolean("current"))" · current" else " · old",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
+            card.addView(text(context,if(ack==null)"Guide: no acknowledgment recorded" else "Guide v"+ack.optInt("version")+" · "+(ack.nullableString("acknowledged_at")?.let {formatTime(it).ifBlank {it}} ?: "Time unknown")+if(ack.optBoolean("current"))" · current" else " · old",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
             body.addCard(card)
         }
     }
 }
-// private12 parity (K0/p3 mode 3 + K0/U0): the "AI answers" page after an
+// Release parity (K0/p3 mode 3 + K0/U0): the "AI answers" page after an
 // ask-all. GET /owner/requests/<id> ONCE per page instance (release f1915o
 // gate; re-showing does NOT refetch, retry happens via the error card - this
 // is not a poll loop), one 300dp card per target in a horizontal strip:
@@ -202,9 +202,9 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
                 setPadding(dp(12),dp(12),dp(12),dp(12))
                 setBackgroundColor(C.surface)
             }
-            // private12 parity (K0/U0): each card scrolls vertically, so a long
+            // Release parity (K0/U0): each card scrolls vertically, so a long
             // reply never overflows the strip. fillViewport keeps the surface
-            // filling short cards too (GPT/Gemini layout must-fix).
+            // filling short cards too.
             val cardScroll=ScrollView(context).apply {
                 isFillViewport=true
                 setBackgroundColor(C.surface)
@@ -215,7 +215,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
             card.addView(text(context,displayName,18f,C.text,true))
             card.addView(text(context,question,15f,C.text))
             val reason=target.nullableString("reason")
-            card.addView(text(context,"State: "+target.getString("state")+(reason?.let {"\n"+it} ?: "")+"\nNotifications are not proof of reading.",13f,C.muted))
+            card.addView(text(context,"State: "+target.getString("state")+(reason?.let {"\n"+it} ?: "")+"\nNotifications are not proof of reading.",12f,C.muted))
             val replies=target.optJSONArray("replies")
             if(replies!=null) {
                 for(i in 0 until replies.length()) {
@@ -229,7 +229,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
                             if(gen!=generation) return@launch
                             val event=host.api.event(eventId,launch).getJSONObject("event")
                             if(gen!=generation) return@launch
-                            // private12 guard (K0/U0): only render a reply whose
+                            // Release guard (K0/U0): only render a reply whose
                             // actor matches the target and whose request ref is
                             // this ask; a mismatched reply is removed, not left
                             // as an indefinite loading placeholder.
@@ -248,7 +248,7 @@ class AskAllAnswersScreen(context:Context,private val requestId:String,private v
 }
 
 class RoomGoalScreen(context:Context,private val room:Room):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private var busy=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {load()}
@@ -262,8 +262,8 @@ class RoomGoalScreen(context:Context,private val room:Room):Screen(context) {
         val current=data.getJSONObject("current")
         val gc=sectionCard(context,"Current goal")
         val goalText=current.nullableString("text")
-        if(goalText==null)gc.addView(text(context,"No approved goal yet.",13f,C.muted)) else gc.addView(text(context,goalText,15f,C.text).apply {setTextIsSelectable(true)})
-        gc.addView(text(context,"AI proposals stay pending until you approve the exact text. A goal is context, not new permission.",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
+        if(goalText==null)gc.addView(text(context,"No approved goal yet.",12f,C.muted)) else gc.addView(text(context,goalText,15f,C.text).apply {setTextIsSelectable(true)})
+        gc.addView(text(context,"AI proposals stay pending until you approve the exact text. A goal is context, not new permission.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(10)})
         body.addCard(gc)
         body.addStacked(button(context,"Write a goal proposal",false) {
             val box=outlinedInput(context,"Goal").apply {setText(current.nullableString("text").orEmpty())}

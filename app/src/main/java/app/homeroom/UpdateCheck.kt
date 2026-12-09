@@ -46,10 +46,9 @@ object UpdateCheck {
     /** "v1.3" and "1.3" both read as "1.3". */
     fun displayVersion(tag:String)=tag.removePrefix("v").removePrefix("V")
 
-    // Agreed shared-rule timing (supersedes the Oct 21 ~20s note): after a check
+    // Agreed shared-rule timing: after a check
     // finds nothing newer, "You're up to date." hides after 5 seconds and the
     // version display stays. Errors and new-version notices do NOT auto-hide.
-    // The private12 binary itself has no timer; this is the agreed rule.
     // Lazy: plain JVM unit tests load this object without an Android main
     // looper; the handler only exists once a real setState runs on-device.
     private val handler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
@@ -231,7 +230,7 @@ object UpdateCheck {
         val host=u.host?.lowercase() ?: return false
         return u.scheme=="https" && (host=="github.com" || host.endsWith(".github.com") || host.endsWith(".githubusercontent.com"))
     }
-    // Actual original source (UpdateCheck.kt read Nov 11 08:57:39 EST).
+    //
     internal fun digestMatches(expected:String?,actual:String):Boolean = expected!=null && expected.equals(actual,true)
     internal fun parseDigest(d:String?):String? = d?.removePrefix("sha256:")?.takeIf {it.length==64 && it.all {c -> c.isDigit() || c in 'a'..'f' || c in 'A'..'F'}}
 

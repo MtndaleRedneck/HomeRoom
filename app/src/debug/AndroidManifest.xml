@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DEBUG-VARIANT ONLY harness overlay (approved Nov 24): enables cleartext so
+<!-- DEBUG-VARIANT ONLY harness overlay (approved): enables cleartext so
      the emulator debug-interaction job can reach the synthetic localhost stub
      server (http://10.0.2.2:18080). The release manifest keeps
      usesCleartextTraffic="false"; the workflow verifies the merged release

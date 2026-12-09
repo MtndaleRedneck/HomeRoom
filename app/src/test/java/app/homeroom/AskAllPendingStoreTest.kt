@@ -8,7 +8,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Focused store-level evidence (NOT UI race coverage; that is the CI
- * debug-interaction race probe). Covers the I2 379008b + f409710 mechanisms:
+ * debug-interaction race probe). Covers the mechanisms:
  * mark-before-dispatch, reentry retention, empty/late fetch no-op, matching
  * client_id clears, A/B marker compare-remove, accepted queue order,
  * peek/consume-on-open, and generation/destination scoping.
@@ -27,8 +27,8 @@ class AskAllPendingStoreTest {
 
     @Test fun competingClaimsOnlyFirstWins() {
         val s = AskAllPendingStore()
-        // Two dialogs/screens both passed the beginAskAll check (GPT/Gem
-        // f409 #3): the second claim with a DIFFERENT client_id loses and
+        // Two dialogs/screens both passed the beginAskAll check:
+        // the second claim with a DIFFERENT client_id loses and
         // the original marker is never overwritten.
         assertTrue(s.claim(7L, "room1", "cid-A"))
         assertFalse(s.claim(7L, "room1", "cid-B"))
@@ -116,7 +116,7 @@ class AskAllPendingStoreTest {
     @Test fun acceptedQueueRetainsBothInOrder() {
         val s = AskAllPendingStore()
         // A accepted and retained; B accepted before A's page ever opened.
-        // The single-slot overwrite must not lose A (I2 f409710 #2).
+        // The single-slot overwrite must not lose A .
         s.retainAccepted(7L, "room1", "req-A", "https://srv")
         s.retainAccepted(7L, "room1", "req-B", "https://srv")
         assertEquals("req-A", s.peekAccepted(7L, "room1", "https://srv")?.requestId)
@@ -129,7 +129,7 @@ class AskAllPendingStoreTest {
     @Test fun peekDoesNotConsumeBeforeOpen() {
         val s = AskAllPendingStore()
         s.retainAccepted(7L, "room1", "req-1", "https://srv")
-        // Two reads (failed open, then retry) see the same entry (I2 #3).
+        // Two reads (failed open, then retry) see the same entry .
         assertEquals("req-1", s.peekAccepted(7L, "room1", "https://srv")?.requestId)
         assertEquals("req-1", s.peekAccepted(7L, "room1", "https://srv")?.requestId)
         assertFalse(s.dropAccepted(7L, "room1", "req-other", "https://srv"))
@@ -139,7 +139,7 @@ class AskAllPendingStoreTest {
     @Test fun staleScopeHeadDoesNotBlockLaterMatch() {
         val s = AskAllPendingStore()
         // Head entry belongs to a moved destination; a later entry matches
-        // the current identity and must still surface (GPT/Gem 08dde11).
+        // the current identity and must still surface.
         s.retainAccepted(7L, "room1", "req-stale", "https://old")
         s.retainAccepted(7L, "room1", "req-current", "https://srv")
         assertEquals("req-current", s.peekAccepted(7L, "room1", "https://srv")?.requestId)
@@ -152,7 +152,7 @@ class AskAllPendingStoreTest {
     @Test fun dropRemovesOnlyOneOfDuplicateRequestIds() {
         val s = AskAllPendingStore()
         // Two asks can carry the same request_id (stub or server reuse):
-        // dropping one must leave the other recoverable (GPT/Gem 08dde11).
+        // dropping one must leave the other recoverable.
         s.retainAccepted(7L, "room1", "req-1", "https://srv")
         s.retainAccepted(7L, "room1", "req-1", "https://srv")
         assertTrue(s.dropAccepted(7L, "room1", "req-1", "https://srv"))

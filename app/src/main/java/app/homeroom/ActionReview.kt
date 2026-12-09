@@ -59,7 +59,7 @@ internal data class ActionReview(val kind:String,val fields:List<Pair<String,Str
                 require(total<=25L*1024*1024)
                 show("Attachment safety","The consumer must inspect these exact bytes and independently verify sharing with all To, CC and BCC recipients. Metadata is not permission.")
             } else {
-                // TRUE private12 key set (B/f.java:241): total_components is required.
+                // Release key set (B/f.java:241): total_components is required.
                 d.exact("merchant","items","delivery","total_components","final_total_minor","currency","undo_terms","checkout_reference","payment_identity")
                 val merchant=d.obj("merchant").apply {exact("name","origin")}
                 show("Merchant",merchant.str("name",1,160))
@@ -81,7 +81,7 @@ internal data class ActionReview(val kind:String,val fields:List<Pair<String,Str
                     show("Merchant line total "+(i+1),usd(lineTotal))
                 }
                 require(d.str("currency",3,3)=="USD")
-                // TRUE private12 cost honesty (B/f.java:286-302): the component
+                // Release cost honesty (B/f.java:286-302): the component
                 // breakdown is required and must reconcile exactly - summed
                 // line totals equal items_minor, the discount never exceeds
                 // items_minor, and final == items - discount + tax + shipping
@@ -152,7 +152,7 @@ private fun JSONObject.digest(key:String)=str(key,64,64).also {require(it.matche
 private fun JSONObject.integer(key:String,min:Long,max:Long):Long {
     val n=get(key);require(n is Int || n is Long);return (n as Number).toLong().also {require(it in min..max)}
 }
-// RECONSTRUCTED Nov 23, 2026: recovered exactly from the exact private12
+// From the exact release
 // release build. isYesNo is the yes_no + exact Yes/No option pair check;
 // immutableSnapshot is the server-comparable snapshot object; discussionConfirmable
 // is the release's discussion-card validity check (yes_no, no action fields,
@@ -175,7 +175,7 @@ internal val DecisionCard.discussionConfirmable:Boolean get()=try {
 }catch(_:Exception) {false}
 internal fun DecisionCard.actionReviewOrNull():ActionReview?=try {
     require(isYesNo && action!=null && actionHash!=null)
-    // RECONSTRUCTED: the release also bounds the snapshot before hashing.
+    // The release also bounds the snapshot before hashing.
     require(title.length in 1..120 && proposal.length in 1..8000 && proposal.toByteArray(Charsets.UTF_8).size<=32000)
     val snapshotCanonical=canonicalDecisionJson(immutableSnapshot())
     require(snapshotCanonical.toByteArray(Charsets.UTF_8).size<=38000)

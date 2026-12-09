@@ -24,7 +24,9 @@ class FilesScreen(context:Context):Screen(context) {
     private var loading=false
     private var generation=0
     init {
-        root.addView(text(context,"What you and your AIs shared, by room",13f,C.muted).apply { setPadding(dp(16),0,dp(16),dp(12)) })
+        root.addView(tabHeading(context,"Files"),LinearLayout.LayoutParams(-1,1))
+        root.addView(searchTile(context,"Search files") { showSearch() },LinearLayout.LayoutParams(-1,-2).apply { setMargins(dp(16),dp(12),dp(16),dp(8)) })
+        root.addView(text(context,"What you and your AIs shared, by room",12f,C.muted).apply { setPadding(dp(16),0,dp(16),dp(12)) })
         root.addView(HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled=false;addView(chips) })
         query.visibility=View.GONE;query.setSingleLine();root.addView(query,LinearLayout.LayoutParams(-1,dp(48)))
         query.addTextChangedListener(object:android.text.TextWatcher {
@@ -73,7 +75,7 @@ class FilesScreen(context:Context):Screen(context) {
             finally { if(token==generation)loading=false }
         }
     }
-    private fun label(value:String) { body.addView(text(context,value,13f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(16);bottomMargin=dp(8) }) }
+    private fun label(value:String) { body.addView(text(context,value,12f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(16);bottomMargin=dp(8) }) }
     private fun render() {
         body.removeAllViews()
         val filtered=files.filter { (it.title ?: it.name).contains(query.text.toString(),true) }
@@ -107,7 +109,7 @@ class FilesScreen(context:Context):Screen(context) {
         val others=filtered.filter { !it.isImage }
         if(others.isNotEmpty()) {
             label("Other files · ${others.size}")
-            val card=column(context).apply {background=rounded(C.surface,dp(20).toFloat());clipToOutline=true}
+            val card=column(context).apply {background=cardFill(context,20);clipToOutline=true}
             others.forEachIndexed { index,file ->
                 val row=LinearLayout(context).apply {gravity=Gravity.CENTER_VERTICAL;setPadding(dp(12),0,dp(12),0);setOnClickListener { open(file) };file.eventId?.let { setOnLongClickListener {showInChat(file);true} } }
                 val type=when {file.kind=="link" -> "LINK";file.name.endsWith(".apk",true) -> "APK";file.mimeType=="application/pdf" -> "PDF";else -> "FILE"}
@@ -115,9 +117,9 @@ class FilesScreen(context:Context):Screen(context) {
                 row.addView(text(context,type,12f,C.text,true).apply {gravity=Gravity.CENTER;background=rounded((color and 0x00ffffff) or 0x2e000000,dp(12).toFloat())},LinearLayout.LayoutParams(dp(40),dp(40)).apply {rightMargin=dp(12)})
                 val copy=column(context)
                 copy.addView(text(context,file.title ?: file.name,15.5f,C.text,true).apply {maxLines=1;ellipsize=android.text.TextUtils.TruncateAt.MIDDLE})
-                copy.addView(text(context,(if(file.kind=="link") "link" else humanSize(file.size))+" · "+file.uploader+" · "+formatRoomTime(file.createdAt),13f,C.muted).apply {maxLines=1})
+                copy.addView(text(context,(if(file.kind=="link") "link" else humanSize(file.size))+" · "+file.uploader+" · "+formatRoomTime(file.createdAt),12f,C.muted).apply {maxLines=1})
                 row.addView(copy,LinearLayout.LayoutParams(0,-2,1f))
-                row.addView(iconButton(context,if(file.kind=="link") R.drawable.ic_open_link else R.drawable.ic_download,C.muted,if(file.kind=="link") "Open link" else "Download") {open(file)},LinearLayout.LayoutParams(dp(48),dp(48)))
+                row.addView(iconButton(context,if(file.kind=="link") R.drawable.ic_open_link else R.drawable.ic_download,C.text,if(file.kind=="link") "Open link" else "Download") {open(file)},LinearLayout.LayoutParams(dp(48),dp(48)))
                 card.addView(row,LinearLayout.LayoutParams(-1,dp(68)))
                 if(index<others.lastIndex) card.addView(divider(context))
             }

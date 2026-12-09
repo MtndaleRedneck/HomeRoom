@@ -12,7 +12,7 @@ import org.json.JSONArray
 /** Immutable wire bodies are committed before any network send. */
 internal class Outbox(private val session:Session) {
     fun entries():List<JSONObject> = session.outboxData()?.let {JSONArray(it).objects()} ?: emptyList()
-    // Exact release (private12 K0/P2.d -> V4.s): every queue write runs inside
+    // Exact release (release K0/P2.d -> V4.s): every queue write runs inside
     // the session generation captured at outbox creation; a dead generation's
     // write throws CancellationException("Session changed"), never lands.
     private val generation=session.generation
@@ -41,13 +41,13 @@ internal class Outbox(private val session:Session) {
     companion object {private val lock=Any();private val sendLock=Mutex()}
 }
 class OutboxScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {render()}
     override fun poll() {render()}
     private fun render() {
         body.removeAllViews()
-        body.addCard(sectionCard(context).apply {addView(text(context,"Queued messages send when HomeRoom is open and connected. Not confirmed means the server may have recorded it. Retry sends the exact same message ID and body, never an edited copy.",13f,C.muted))})
+        body.addCard(sectionCard(context).apply {addView(text(context,"Queued messages send when HomeRoom is open and connected. Not confirmed means the server may have recorded it. Retry sends the exact same message ID and body, never an edited copy.",12f,C.muted))})
         val entries=Outbox(host.session).entries()
         if(entries.isEmpty())body.addCard(emptyState(context,"No outgoing messages."))
         entries.asReversed().forEach {entry->
