@@ -7,7 +7,7 @@ import android.widget.ScrollView
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-/** Room header tap target: rename the room or delete it. Icon change needs a server route that does not exist yet. */
+/** Room header tap target: rename the room or delete it for good. Icon change needs a server route that does not exist yet. */
 class RoomInfoScreen(context: Context, private val room: Room) : Screen(context) {
     private val body = column(context)
     private var busy = false
@@ -51,15 +51,16 @@ class RoomInfoScreen(context: Context, private val room: Room) : Screen(context)
         }
     }
     private fun confirmDelete() {
-        android.app.AlertDialog.Builder(context, R.style.Theme_HomeRoom_Dialog).setTitle("Delete ${room.name}?").setMessage("The room disappears from your rooms list.").setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ ->
+        android.app.AlertDialog.Builder(context, R.style.Theme_HomeRoom_Dialog).setTitle("Delete ${room.name}?").setMessage("The room and its messages are deleted for everyone. This can't be undone.").setNegativeButton("Cancel", null).setPositiveButton("Delete") { _, _ ->
             if (busy) return@setPositiveButton
             busy = true
             screenScope.launch {
                 try {
-                    host.api.roomMutation(room.id, "archive", JSONObject().put("archived", true).put("metadata_version", room.metadataVersion))
+                    host.api.roomMutation(room.id, "delete", JSONObject().put("metadata_version", room.metadataVersion))
                     host.onRoomDeleted(room.id)
                 }
                 catch (e: SessionEndedException) { host.onSessionEnded(e) }
+                catch (e: ApiException) { snack(this@RoomInfoScreen, if (e.status == 404) "This server can't delete rooms yet." else "Couldn't delete the room. Try again."); busy = false }
                 catch (_: Exception) { snack(this@RoomInfoScreen, "Couldn't delete the room. Try again."); busy = false }
             }
         }.showTracked()

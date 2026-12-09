@@ -122,6 +122,6 @@ class ReviewRenderTest {
     }
     @Test fun roomInfoScreen() {
         val(c,a)=activity()
-        render(a,RoomInfoScreen(a,rooms().first()),"Room info",null,"room-info")
+        val info=RoomInfoScreen(a,rooms().first());call(info,"render");render(a,info,"Room info",null,"room-info")
     }
 }
