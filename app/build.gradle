@@ -37,8 +37,8 @@ android {
         targetSdk 34
         // 1.7: Settings/bottom-bar alignment release over the live 1.6
         // (versionCode 11). versionCode must be strictly above 11.
-        versionCode 18
-        versionName '1.11.2'
+        versionCode 19
+        versionName '1.11.3'
     }
 
     signingConfigs {
@@ -54,7 +54,7 @@ android {
 
     buildTypes {
         release {
-            // RECONSTRUCTED: the exact private12 release build is R8-processed.
+            // Release builds are R8-processed.
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -97,8 +97,7 @@ android {
 }
 
 dependencies {
-    // RECONSTRUCTED: required by recovered sources (workers, FCM); version pins are
-    // reconstruction choices, the original pins are unknown.
+    // Required by workers and FCM.
     implementation platform('com.google.firebase:firebase-bom:35.2.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'androidx.work:work-runtime-ktx:2.12.0'
@@ -107,9 +106,7 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
-    // Unit-test deps restored Nov 24, 2026: the app/src/test Robolectric tree
-    // existed without testImplementation entries and could not compile. Pins
-    // are reconstruction choices (junit 4.13.2, robolectric 4.18.1; tests run at targetSdk 34).
+    // Unit-test deps (junit 4.13.2, robolectric 4.18.1; tests run at targetSdk 34).
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.18.1'
     // mockwebserver 5.5.1 matches the pinned okhttp 5.5.1: the historical

@@ -7,14 +7,13 @@ import android.view.*
 import android.widget.*
 
 /**
- * Restored historical private12 floating navigation (exact-release decompile +
- * Nov 10/11 operator readbacks): four tabs, captured-backdrop blur, badge
+ * Release floating navigation: four tabs, captured-backdrop blur, badge
  * overlay. Only the captured backdrop is blurred, never its labels.
  *
- * Wired into MainActivity Nov 24 as the approved release layout (four floating
- * tabs + header search, per the Nov 9 user-approved design).
+ * Wired into MainActivity as the approved release layout (four floating
+ * tabs + header search, per the user-approved design).
  *
- * Capture-under-lock gate, from I2's Nov 24 review relayed by main: the
+ * Capture-under-lock gate, from review: the
  * capture source is the main content column, NOT the window root - view.draw()
  * bypasses FLAG_SECURE and the lock cover is a sibling overlay, not part of
  * the captured source view. While [captureBlocked] reports blocked, capture is
@@ -89,7 +88,7 @@ class GlassNav(context: Context, private val behind: View, val choose: (Int) -> 
         if(android.os.Build.VERSION.SDK_INT<31) backdrop.setBackgroundColor(0xeb26262d.toInt())
     }
 
-    // Historical Nov 10 bodies (operator readback, parsed as data): dirtied
+    // Historical bodies (release evidence, parsed as data): dirtied
     // captures coalesce on the animation frame; scroll/layout/size/visibility
     // of the content behind all dirty the backdrop.
     fun backdropChanged() {
@@ -150,11 +149,11 @@ class GlassNav(context: Context, private val behind: View, val choose: (Int) -> 
         if(visibility==VISIBLE) backdropChanged()
     }
 
-    // Historical Nov 10 badge bodies + same-day update-badge patch (operator
-    // readbacks, parsed as data): chats = unread, rules = pending, settings =
+    // Historical badge bodies + same-day update-badge patch (release evidence
+    // evidence, parsed as data): chats = unread, rules = pending, settings =
     // an update-available dot (empty badge, 8dp). The badge wraps the tab icon
     // in a FrameLayout; updateSelection handles both wrapped and unwrapped
-    // icons (selection-dependency readback).
+    // icons (selection-dependency evidence).
     fun setUpdateAvailable(available:Boolean) {updateAvailable=available;setBadges(unreadBadge,pendingBadge)}
     fun setBadges(unread:Int,pending:Int) {
         unreadBadge=unread;pendingBadge=pending

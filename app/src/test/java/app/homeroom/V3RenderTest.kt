@@ -39,11 +39,18 @@ class V3RenderTest {
         val frame=a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val content=field(a,"content").get(a) as FrameLayout
         content.removeAllViews();content.addView(screen,FrameLayout.LayoutParams(-1,-1))
-        (field(a,"header").get(a) as View).visibility=View.VISIBLE
-        (field(a,"headerTitle").get(a) as TextView).apply {text=title;textSize=if(chat)17f else 26f}
-        (field(a,"headerBack").get(a) as View).visibility=if(chat)View.VISIBLE else View.GONE
-        (field(a,"headerSearch").get(a) as View).visibility=if(title=="HomeRoom" || title=="Files" || chat)View.VISIBLE else View.GONE
-        // Drive the ACTUAL production nav (GlassNav, the restored release
+        // Match the REAL navigation state exactly, or the preview lies (the 1.11.3 v2
+        // previews forced the bar on and were rejected for it): the four tabs have NO top
+        // bar; sub-pages and rooms show the shared row (Back tile + 20sp title, the room
+        // search tile only in a room). The title's real size comes from onCreate (20sp);
+        // never restyle it here.
+        val headerShown=chat || tab==null
+        (field(a,"header").get(a) as View).visibility=if(headerShown)View.VISIBLE else View.GONE
+        (field(a,"headerTitle").get(a) as TextView).text=title
+        (field(a,"headerBack").get(a) as View).visibility=if(headerShown)View.VISIBLE else View.GONE
+        (field(a,"headerSearch").get(a) as View).visibility=if(chat)View.VISIBLE else View.GONE
+        (field(a,"headerMeta").get(a) as View).visibility=View.GONE
+        // Drive the ACTUAL production nav (GlassNav, the release
         // layout). selectedItemId is set via the field so the choose callback
         // does not fire and clobber the screen under render.
         val nav=field(a,"nav").get(a) as GlassNav
@@ -55,7 +62,7 @@ class V3RenderTest {
             nav.setBadges(2,2)
             nav.javaClass.getDeclaredMethod("updateSelection").apply{isAccessible=true}.invoke(nav)
             // Actual badge VIEW checks (number + visibility), accessibility
-            // content descriptions kept alongside, per I2's partial review.
+            // content descriptions kept alongside, per partial review.
             val items=field(nav,"items").get(nav) as LinearLayout
             val chatsCell=items.getChildAt(0) as LinearLayout
             val rulesCell=items.getChildAt(1) as LinearLayout // tab order: chats, rules, files, settings
@@ -188,7 +195,7 @@ class V3RenderTest {
         call(rules,"buildChips");call(rules,"render");render(a,rules,"Rules",R.id.nav_rules,"tmp-"+name)
         val frame=a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
         val root=rules.getChildAt(0) as ViewGroup
-        val sv=root.getChildAt(2) as ScrollView
+        val sv=(0 until root.childCount).map(root::getChildAt).filterIsInstance<ScrollView>().first()
         val navV=field(a,"nav").get(a) as View
         sv.scrollTo(0,sv.getChildAt(0).height)
         frame.measure(View.MeasureSpec.makeMeasureSpec(360,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(780,View.MeasureSpec.EXACTLY));frame.layout(0,0,360,780)
@@ -230,7 +237,7 @@ class V3RenderTest {
         c.pause()
     }
 
-    // fp66 MUST: an OWN message carrying a reply quote - light ink on the dark
+    // MUST: an OWN message carrying a reply quote - light ink on the dark
     // well inside the accent bubble, accent bar. Native render, neutral fixture.
     @Test fun ownQuoteInkEvidence() {
         val(c,a)=activity()
@@ -244,7 +251,7 @@ class V3RenderTest {
         c.pause()
     }
 
-    // fp66: setup with a FAILED check (Needs attention) gets the danger "!"
+    // setup with a FAILED check (Needs attention) gets the danger "!"
     // glyph and danger state word, distinct from a waiting step.
     @Test fun failedSetupEvidence() {
         val(c,a)=activity()
@@ -255,7 +262,7 @@ class V3RenderTest {
         render(a,setup,"Set up HomeRoom",null,"setup-failed")
         c.pause()
     }
-    // Capture-under-lock gate (I2, Nov 24): while FLAG_SECURE or the lock
+    // Capture-under-lock gate: while FLAG_SECURE or the lock
     // cover is up, the nav must not capture the content column into retained
     // buffers; transitions drop prior buffers and cancel posted runnables.
     @Test fun captureBlockedUnderSecureFlagAndCover() {

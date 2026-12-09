@@ -1,9 +1,8 @@
 name: homeroom-build
 
-# Unsigned build verification of the HomeRoom 1.5 private12 reconstruction
-# (this archive branch only). Proves the current tree's Kotlin sources and
-# Android resources build at the Android toolchain level, which the JVM-only
-# mock harness cannot.
+# Unsigned build verification of HomeRoom 1.5 (this archive branch only).
+# Proves the current tree's Kotlin sources and Android resources build at
+# the Android toolchain level, which the JVM-only mock harness cannot.
 #
 # - workflow_dispatch ONLY: never fires on push/schedule.
 # - No secrets, no signing material: app/build.gradle hard-blocks release
@@ -60,7 +59,7 @@ jobs:
           retention-days: 14
 
       # Renders from the preview tests are review evidence on every run, not
-      # only on failure (pixels decide the restored-layout review).
+      # only on failure (pixels decide the layout review).
       - name: Upload preview renders
         if: always()
         uses: actions/upload-artifact@v4
@@ -205,7 +204,7 @@ jobs:
             adb shell run-as app.homeroom mkdir -p shared_prefs
             adb shell 'cat /data/local/tmp/session-seed.xml | run-as app.homeroom sh -c "cat > shared_prefs/homeroom_session.xml"'
             # Night mode: the palette is the dark charcoal one; the
-            # private12 app follows the system theme, so set it before launch.
+            # The app follows the system theme, so set it before launch.
             adb shell cmd uimode night yes
             adb shell am force-stop app.homeroom
             adb shell am start -n app.homeroom/.MainActivity
@@ -213,7 +212,7 @@ jobs:
             python3 ci/anr-guard.py main-chats || exit 1
             adb exec-out screencap -p > main-chats.png
             python3 ci/anr-guard.py --check main-chats || exit 1
-            # Restored tab order is Rooms, Rules, Files, Settings.
+            # Tab order is Rooms, Rules, Files, Settings.
             adb shell input tap 456 2242
             sleep 6
             python3 ci/anr-guard.py main-rules || exit 1
@@ -344,7 +343,7 @@ jobs:
           retention-days: 5
 
   debug-interaction:
-    # Interaction proof for the restored private12 wiring on the DEBUG variant
+    # Interaction proof for the wiring on the DEBUG variant
     # against the SYNTHETIC localhost stub (ci/homeroom-stub-server.py), which
     # advertises all five feature flags synthetically. Evidence tiers (kept
     # distinct per review direction): (1) menu/screen reachability and
@@ -391,7 +390,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm || true
           ls -l /dev/kvm || true
 
-      - name: Install and exercise the restored wiring on an emulator
+      - name: Install and exercise the wiring on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -672,19 +671,19 @@ jobs:
             # 1.8 evidence: populated Rules/Files (synthetic stub data), pushed-page header, Feedback page.
             adb shell input tap 456 2242
             sleep 5
-            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -o 'text="Rules"' | awk 'END{exit NR<2}' || { echo "heading Rules not on screen after nav tap"; adb exec-out screencap -p > i-nav-rules-missing.png; exit 1; }
+            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -qE 'text="(Active ·|Needs your yes)' || { echo "Rules screen content not on screen after nav tap"; adb exec-out screencap -p > i-nav-rules-missing.png; exit 1; }
             python3 ci/anr-guard.py i-rules-populated || exit 1
             adb exec-out screencap -p > i-rules-populated.png
             python3 ci/anr-guard.py --check i-rules-populated || exit 1
             adb shell input tap 624 2242
             sleep 5
-            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -o 'text="Files"' | awk 'END{exit NR<2}' || { echo "heading Files not on screen after nav tap"; adb exec-out screencap -p > i-nav-files-missing.png; exit 1; }
+            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -qE 'text="(Search files|Other files)' || { echo "Files screen content not on screen after nav tap"; adb exec-out screencap -p > i-nav-files-missing.png; exit 1; }
             python3 ci/anr-guard.py i-files-populated || exit 1
             adb exec-out screencap -p > i-files-populated.png
             python3 ci/anr-guard.py --check i-files-populated || exit 1
             adb shell input tap 792 2242
             sleep 4
-            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -o 'text="Settings"' | awk 'END{exit NR<2}' || { echo "heading Settings not on screen after nav tap"; adb exec-out screencap -p > i-nav-settings-missing.png; exit 1; }
+            adb shell uiautomator dump /sdcard/a.xml >/dev/null 2>&1; adb shell cat /sdcard/a.xml | grep -qE 'text="(Vibrate on press|Needs you|Activity|AI team)' || { echo "Settings screen content not on screen after nav tap"; adb exec-out screencap -p > i-nav-settings-missing.png; exit 1; }
             sh ci/settings-tap.sh "Send feedback, report a bug, or suggest a feature"
             sleep 4
             python3 ci/anr-guard.py i-feedback-empty || exit 1
@@ -718,7 +717,9 @@ jobs:
             python3 ci/anr-guard.py --check i-feedback-large || { $R; exit 1; }
             adb shell input keyevent KEYCODE_BACK
             sleep 3
-            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml | grep -o 'text="Settings"' | awk 'END{exit NR<2}' || { echo "Settings not under the restored Feedback page"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
+            # v3 has no top bar, so the page carries no "Settings" title node: assert Settings page
+            # content is back on screen instead of counting title occurrences.
+            adb shell uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; adb shell cat /sdcard/a2.xml | grep -qE 'text="(Needs you|Activity|AI team|Muted rooms)"' || { echo "Settings page content not on screen after BACK from Feedback"; adb exec-out screencap -p > i-large-settings-missing.png; $R; exit 1; }
             python3 ci/anr-guard.py i-settings-large || { $R; exit 1; }
             adb exec-out screencap -p > i-settings-large.png
             python3 ci/anr-guard.py --check i-settings-large || { $R; exit 1; }

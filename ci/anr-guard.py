@@ -121,6 +121,12 @@ def main():
     if titles(dump()):
         print("anr-guard: dialog still present after Wait tap")
         return 1
+    # The ANR'd launcher can hold window focus while it recovers; give it a bounded window
+    # to hand focus back to the app before failing.
+    for _ in range(6):
+        if focus_ok():
+            break
+        time.sleep(5)
     if not focus_ok():
         print("anr-guard: app.homeroom does not hold focus after dismissing")
         return 1

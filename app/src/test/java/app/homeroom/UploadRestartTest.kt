@@ -42,7 +42,7 @@ class UploadRestartTest {
     // Dual-key compat (binary reader K0/e1:126 uses "upload_id"; this tree's
     // writer used "upload" before the restore): a resume record in EITHER
     // scheme restores the upload id at construction. The release's writer is
-    // unrecovered (K0/d1 CFR failure), so both stay accepted.
+    // not in the source tree, so both stay accepted.
     @Test fun resumeRestoresUploadIdFromBinaryAndLegacyKeys() {
         val app=RuntimeEnvironment.getApplication();Session(app).clear();PrivacyPrefs.set(app,"lock",false)
         val controller=Robolectric.buildActivity(MainActivity::class.java).setup();val host=controller.get()

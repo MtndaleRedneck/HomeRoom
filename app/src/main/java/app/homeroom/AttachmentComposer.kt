@@ -31,7 +31,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     }
     private val message=input(context,"Optional message")
     // After a failed resume the button re-runs status-first recovery instead
-    // of an inert post() (I2 UX residual: retry while ready=false no-ops).
+    // of an inert post() (retry while ready=false no-ops).
     private var retryResume=false
     private var unlockDeferPending=false
     private val send=button(context,"Send attachment",true) {
@@ -39,7 +39,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         if(stagedRecord?.optBoolean("restart_required",false)==true) {restartBlocked();return@button}
         if(retryResume)resumeUpload() else post()
     }
-    // Historical local_id-keyed scheme (Nov 15 05:04:13 EST source): the record
+    // Historical local_id-keyed scheme: the record
     // identity is minted BEFORE any server call and names the staged file.
     // A resume record with an invalid local_id/file name FAILS - never mint.
     private val localId=resume?.optString("local_id")?.takeIf {StagedStore.isValidFileName(it)} ?: clientId()
@@ -63,19 +63,19 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     // THROW CancellationException("Session changed") inside the session lock
     // BEFORE the write (exact release parity, K0/V4.s:986-1007) - the save
     // provably never lands and the operation ABORTS, no network after a
-    // dropped save (I2). persistSwap/persistReplace catch the throw, latch
+    // dropped save . persistSwap/persistReplace catch the throw, latch
     // persistenceUnknown ON THIS COMPOSER INSTANCE (conservative: its sends
     // and remote deletion stay blocked until restart; the latch does not
     // carry to a fresh composer) and rethrow. Wrapped callers (the draft
     // save below) convert the rethrow to a checked false; UNWRAPPED launch
     // paths rethrow to their scope and can retain the PRIOR status - a
-    // bounded stale-session UI limitation (I2 caller trace), never a
+    // bounded stale-session UI limitation , never a
     // persisted false failure. Resume binding to the account/server is a
-    // SEPARATE persisted check (I2), since a resumed composer always belongs
+    // SEPARATE persisted check , since a resumed composer always belongs
     // to a later generation.
     private val initiatingAuth=host.session.authSnapshot()
     private val generation=initiatingAuth.generation
-    // Latched persistence uncertainty (I2): a failed commit may leave memory
+    // Latched persistence uncertainty: a failed commit may leave memory
     // ahead of disk and a LATER save could persist that unknown state. Once
     // latched, sends and remote deletion are blocked until process restart
     // re-reads the durable state; resume relies on server status (offsets are
@@ -85,14 +85,14 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     private var draftJob:Job?=null
     // Upload id restores at CONSTRUCTION (K0/e1:126 reads "upload_id" from the
     // durable record); the pre-restore scheme wrote "upload" - accept both.
-    // NOTE: the release's record-WRITER is in K0/d1 (CFR decompile failure),
+    // NOTE: the release's record-WRITER is in K0/d1,
     // so the written key stays this tree's "upload" (recorded gap).
     private var upload:String?=resume?.optString("upload_id")?.takeIf {it.isNotEmpty()}
         ?: resume?.optString("upload")?.takeIf {it.isNotEmpty()}
     private var ready=false
     private var posting=false
     private var ambiguous=false
-    // Cancellation-safety state (I2: declared with the other state vars so no
+    // Cancellation-safety state (: declared with the other state vars so no
     // later property initializer can overwrite the init-block restore).
     // priorUnresolved: durable uncertainty from a rotated-away prior attempt.
     // consumedUnresolved: server says consumed but linkage unproven.
@@ -108,7 +108,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     // identities - process death then restores it instead of pairing the
     // original post ID with edited text.
     // Cross-thread (main/UI + IO chunk + debounced draft writer): visibility
-    // must be guaranteed (I2). terminal serializes retirement with pending
+    // must be guaranteed . terminal serializes retirement with pending
     // writes: set BEFORE record removal/file delete, checked before any save.
     @Volatile private var stagedRecord:JSONObject?=resume
     private val guard=StagedTerminalGuard()
@@ -124,11 +124,11 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     private val uploadClient=stagedIds.uploadClient
     private val completeClient=stagedIds.completeClient
 
-    // Copy-before-mutate + swap-after-save (I2): the composer state only
+    // Copy-before-mutate + swap-after-save: the composer state only
     // advances AFTER the new record value is durably saved. Returns false when
     // the generation is stale (save skipped): the caller must abort with no
     // further network. A commit failure throws (save UNKNOWN, not absent).
-    // THE record mutation boundary (I2): READ (stagedRecord), DERIVE
+    // THE record mutation boundary: READ (stagedRecord), DERIVE
     // (transform on a deep copy), SAVE (durable write within the initiating
     // generation) and SWAP (stagedRecord assignment) are ONE atomic section
     // under the guard. Deriving outside the guard let a stale copy rewind a
@@ -168,7 +168,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     }
     init {
         // Process-death restore: the payload a previous process attempted is
-        // authoritative - prefill and lock to it (I2 retry residual). The
+        // authoritative - prefill and lock to it . The
         // persisted draft message (historical) sits underneath it.
         message.setText(StagedUpload.attemptedText(resume) ?: resume?.optString("message").orEmpty())
         StagedUpload.attemptedText(resume)?.let {
@@ -182,7 +182,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int) {
                 if(stagedRecord==null) return
                 val text=s.toString()
-                // Debounced OFF-MAIN checked commit (I2: a synchronous whole-
+                // Debounced OFF-MAIN checked commit (: a synchronous whole-
                 // array commit per keystroke janks the UI thread). Durability
                 // stays fail-closed: the commit is still checked, a failure is
                 // surfaced, and the record value is rebuilt from the CURRENT
@@ -192,8 +192,8 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                 draftJob=screenScope.launch {
                     kotlinx.coroutines.delay(750)
                     withContext(Dispatchers.IO) {
-                        if(terminal || stagedRecord==null) return@withContext  // fast path; the guard re-checks inside
-                        // Derivation runs INSIDE the boundary (I2): the draft
+                        if(terminal || stagedRecord==null) return@withContext // fast path; the guard re-checks inside
+                        // Derivation runs INSIDE the boundary: the draft
                         // applies to the CURRENT record, never a stale copy.
                         val ok=try {persistSwap {it.put("message",text)}} catch(e:Exception) {false}
                         if(!ok && !terminal) withContext(Dispatchers.Main) {snack(host.window.decorView,"Couldn't save this draft durably - it may not survive an app restart.")}
@@ -203,7 +203,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             override fun afterTextChanged(e:android.text.Editable?) {}
         })
         // Uncertainty initializes from the DURABLE record BEFORE any fallible
-        // work (I2 early-resume hole): a persisted attempted payload means a
+        // work: a persisted attempted payload means a
         // post may already exist even if the status-first resume below never
         // completes, so cancellation must start safe, not become safe later.
         if(StagedUpload.unconfirmedAttempt(resume)) ambiguous=true
@@ -213,14 +213,14 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         body.addView(text(context,if(voice)"Voice note" else "Attach a file",22f,C.text,true))
         // 1.9: file preview card, live upload bar,
         // labelled larger message box. All texts/statuses unchanged.
-        val preview=column(context).apply {background=rounded(C.surface,dp(16).toFloat());setPadding(dp(12),dp(12),dp(12),dp(12))}
+        val preview=column(context).apply {background=cardFill(context,20);setPadding(dp(12),dp(12),dp(12),dp(12))}
         val prow=LinearLayout(context).apply {gravity=android.view.Gravity.CENTER_VERTICAL}
         val tile=android.widget.FrameLayout(context).apply {background=rounded(C.surfaceAlt,dp(12).toFloat())}
-        tile.addView(iconView(context,if(voice) R.drawable.ic_notification else R.drawable.ic_upload,C.muted,22),android.widget.FrameLayout.LayoutParams(dp(22),dp(22),android.view.Gravity.CENTER))
+        tile.addView(iconView(context,if(voice) R.drawable.ic_notification else R.drawable.ic_upload,C.text,22),android.widget.FrameLayout.LayoutParams(dp(22),dp(22),android.view.Gravity.CENTER))
         prow.addView(tile,LinearLayout.LayoutParams(dp(44),dp(44)).apply {rightMargin=dp(12)})
         val ptext=column(context)
         ptext.addView(text(context,fileName,15f,C.text,true))
-        previewSub=text(context,"to "+room.name,12.5f,C.muted)
+        previewSub=text(context,"to "+room.name,12f,C.muted)
         ptext.addView(previewSub)
         prow.addView(ptext,LinearLayout.LayoutParams(0,-2,1f))
         preview.addView(prow)
@@ -249,7 +249,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         // or network request; job stays null.
         if(resume?.optBoolean("restart_required",false)==true) {restartBlocked();return}
         if(job==null && !ready) {
-            // Lock-cover defer (I2 focused check, Nov 24): the cover blocks
+            // Lock-cover defer: the cover blocks
             // touches but not coroutines - byte-copy, staged-record persistence
             // and upload-create must wait for a genuine unlock instead of
             // running beneath the cover. Once-only: repeated onShow under the
@@ -263,21 +263,21 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         }
     }
     override fun onHide() {job?.cancel();job=null;super.onHide()}
-    // RECONSTRUCTED: resume an interrupted staged upload from its local record.
+    // Resume an interrupted staged upload from its local record.
     private suspend fun resumeUploadInner() {
         try {
             val record=resume ?: return
             require(StagedUpload.resumable(record) || StagedUpload.preCreate(record)) {"staged record lacks hash or original identities"}
             // Records predating the account/server binding cannot prove they
             // belong to THIS session's account and destination. With the
-            // authority unresolved (I2), they fail safe: no network, no
+            // authority unresolved , they fail safe: no network, no
             // deletion - explicit owner removal and re-attach.
             if(!StagedUpload.hasBinding(record)) {
                 ready=false;send.isEnabled=false
                 status.text="This older staged upload cannot be verified against this account. Remove it and attach the file again."
                 return
             }
-            // Persisted account/server binding (I2: separate from the in-flight
+            // Persisted account/server binding (: separate from the in-flight
             // generation barrier - a resumed composer is always a later
             // generation, so generation can never gate resume; the binding does).
             if(StagedUpload.hasBinding(record) && !StagedUpload.bindingMatches(record,host.session.ownerId,host.session.serverUrl)) {
@@ -310,7 +310,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                 srv=try {V15Api(host.api,initiatingAuth).mutate("rooms/"+ApiClient.enc(room.id)+"/uploads",meta)}
                     catch(e:ApiException) {
                         // 409 client_id_conflict is DISTINCT from both a
-                        // restart-required upload and a room-level error (I2):
+                        // restart-required upload and a room-level error :
                         // the record contradicts the server - never proceed.
                         if(e.status==409 && e.code=="client_id_conflict") {
                             ready=false;send.isEnabled=false
@@ -344,7 +344,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                 else -> {
                     // failed/expired/unknown state: fail closed, no resume.
                     // The retry is an EXPLICIT new upload with a new identity
-                    // (the owner re-attaches) - never a silent reuse (I2).
+                    // (the owner re-attaches) - never a silent reuse .
                     retire();runCatching {removeRecord()};deleteStagedFiles()
                     status.text="This staged upload can no longer be resumed. Cancel it and attach again."
                     return
@@ -352,7 +352,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             }
             // Server-authoritative resume point (files15 status received/
             // next_offset): a chunk may have landed whose offset save failed,
-            // so the SERVER offset governs, never the local record (I2).
+            // so the SERVER offset governs, never the local record .
             var offset=srv.optLong("next_offset",stagedRecord?.optLong("offset",0L) ?: 0L)
             require(offset in 0..total)
             var aborted=false
@@ -365,7 +365,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                     withContext(Dispatchers.Main) {status.text="Uploading: "+offset+" / "+total+" bytes";showUploadProgress(offset,total)}
                 }
             }}
-            if(aborted) return  // stale generation mid-resume: no complete call
+            if(aborted) return // stale generation mid-resume: no complete call
             // Same completion gate as the fresh path: the server must confirm
             // the upload complete, ready, full-hash and size verified before
             // Send is enabled. complete carries the original completeClient id.
@@ -389,7 +389,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         }
         catch(_:Exception) {resumeFailed()}
     }
-    // Status-first resume failed BEFORE any ready/complete recovery (I2
+    // Status-first resume failed BEFORE any ready/complete recovery (
     // early-resume hole): when the durable record carries ANY uncertainty
     // marker the upload may already be posted - come back ambiguous
     // (check-room, retry-same-post, two-tap local-only cancel). Only a
@@ -416,13 +416,13 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     }
     // Server-reported CONSUMED without usable linkage (no event_id, or the
     // event's nested client_id does not match this attempted post): uncertain
-    // remote state, so the no-remote-DELETE marker is DURABLE (I2) and
+    // remote state, so the no-remote-DELETE marker is DURABLE and
     // cancellation stays local-only across process recreation. One helper, so
     // every consumed-with-doubt branch shares the same transition.
     private fun markConsumedUnresolved() {
         ready=false;send.isEnabled=false;consumedUnresolved=true
         stagedRecord?.let {
-            // Derivation, save and swap are ONE boundary (I2): the marker
+            // Derivation, save and swap are ONE boundary: the marker
             // builds on the CURRENT record inside the guard - it can neither
             // rewind a concurrent transform nor land after a sign-out
             // erasure (the generation check sits inside the actual write).
@@ -431,7 +431,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         status.text="Upload already used. Check the room before sending again."
     }
     // Tie the consumed linkage to THIS composer's intended post before the UI
-    // asserts sent (I2): the event's client_id must equal the deterministic
+    // asserts sent: the event's client_id must equal the deterministic
     // double-namespaced ID (outgoing15 o15_ then files15 fu_). Any doubt ->
     // neutral copy, no claimed success, no repost.
     private fun resumeUpload() {retryResume=false;job=screenScope.launch {resumeUploadInner()}}
@@ -485,7 +485,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             // Pre-create staging (historical scheme): the record - with the
             // full create metadata and the account/server binding - is durable
             // BEFORE the first network call, closing the pre-create crash
-            // window. A stale generation aborts BEFORE any network (I2).
+            // window. A stale generation aborts BEFORE any network .
             val pre=StagedUpload.newRecord(localId,room.id,safeName,mime,voice,metadata.first,metadata.second,privateFile.name,stagedIds,host.session.ownerId,host.session.serverUrl)
                 .put("message",message.text.toString())
             if(!persistReplace(pre)) {status.text="Session changed before the upload started. Nothing was uploaded.";return@launch}
@@ -493,7 +493,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             val result=api.mutate("rooms/"+ApiClient.enc(room.id)+"/uploads",JSONObject().put("client_id",uploadClient).put("name",safeName).put("mime_type",mime).put("byte_size",metadata.first).put("sha256",metadata.second).put("kind",if(voice)"voice" else if(mime.startsWith("image/"))"image" else "file"))
             upload=result.getString("upload_id")
             // Copy, save, then swap: composer state advances only after the
-            // durable write (I2). A stale generation aborts before chunks.
+            // durable write . A stale generation aborts before chunks.
             if(!persistSwap {it.put("upload",upload).put("offset",result.getLong("next_offset"))}) return@launch
             var offset=result.getLong("next_offset")
             var aborted=false
@@ -503,12 +503,12 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                     val next=host.api.uploadChunk(upload!!,offset,chunk,sha256(chunk),initiatingAuth).getLong("next_offset")
                     require(next==offset+chunk.size);offset=next
                     // The chunk already landed; if this save fails the SERVER
-                    // offset governs the resume, never the local record (I2).
+                    // offset governs the resume, never the local record .
                     if(!persistSwap {it.put("offset",offset)}) {aborted=true;return@withContext}
                     withContext(Dispatchers.Main) {status.text="Uploading: "+offset+" / "+metadata.first+" bytes";showUploadProgress(offset,metadata.first)}
                 }
             }}
-            if(aborted) return@launch  // stale generation mid-upload: no complete call
+            if(aborted) return@launch // stale generation mid-upload: no complete call
             val completeJson=api.mutate("uploads/"+ApiClient.enc(upload!!)+"/complete",JSONObject().put("client_id",completeClient))
             if(markConsumedIfPosted(completeJson))return@launch
             val complete=UploadStatus.from(completeJson)
@@ -518,7 +518,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         }catch(e:CancellationException) {throw e}
         catch(e:SessionEndedException) {host.onSessionEnded(e)}
         catch(e:ApiException) {when {
-            // The session moved mid-flow (I2 identity boundary): the operation
+            // The session moved mid-flow: the operation
             // was rejected, never rebound - the new session is left healthy.
             e.code=="stale_operation" -> {ready=false;send.isEnabled=false;status.text="The saved sign-in changed while this was in progress. This attachment stays saved; check the room before trying again."}
             // Historical held-1.5 create limit (upload_limit, retry_after=30):
@@ -531,7 +531,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     }}
     private fun post() {
         if(!ready || posting)return
-        // Latched persistence uncertainty (I2): never send while the durable
+        // Latched persistence uncertainty: never send while the durable
         // record state is unknown - restart re-reads the durable state.
         if(persistenceUnknown || host.session.stagedUploadsUnknown()) {status.text="The local save state is uncertain. Restart the app, then check the room before sending.";return}
         val text=StagedUpload.immutableText(attemptedText,message.text.toString())
@@ -543,9 +543,9 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         // A failed commit may leave memory ahead of disk, so a failure means
         // the save is UNKNOWN and the POST simply never runs (fail closed);
         // the composer state swaps to the attempted record only after a
-        // successful durable write (I2 copy/swap boundary).
+        // successful durable write .
         if(stagedRecord!=null) {
-            // Derivation runs INSIDE the boundary (I2): the attempted record
+            // Derivation runs INSIDE the boundary: the attempted record
             // is built from the CURRENT record and saved+swapped atomically;
             // on success stagedRecord IS the durably attempted record.
             val saved=try {persistSwap {StagedUpload.recordAttempt(it,text)}} catch(e:Exception) {false}
@@ -578,7 +578,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                     ambiguous=false;attemptedText=null;priorUnresolved=true
                     val fresh=clientId();val now=java.time.Instant.now().toString()
                     postClient=fresh;created=now
-                    // Derivation, save and swap are ONE boundary (I2): the
+                    // Derivation, save and swap are ONE boundary: the
                     // rotation builds on the CURRENT record inside the guard,
                     // so a pending draft cannot overwrite the new identity or
                     // its preserved history; the generation check sits inside
@@ -600,7 +600,7 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
                 } else if(e.code=="upload_not_ready") {
                     // files15.post rejects a non-ready upload - including one
                     // CONSUMED by an earlier successful post. Status-first
-                    // recovery (I2), never an unchanged-retry trap.
+                    // recovery , never an unchanged-retry trap.
                     val srv=try {V15Api(host.api,initiatingAuth).get("uploads/"+ApiClient.enc(upload!!))}
                         catch(x:SessionEndedException) {throw x}
                         catch(_:Exception) {null}
@@ -622,14 +622,14 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
             finally {posting=false}
         }
     }
-    // Ambiguity restored across restart (I2): a persisted attempted payload
+    // Ambiguity restored across restart: a persisted attempted payload
     // means the post outcome was NEVER confirmed - come back in the ambiguous
     // state (check-room warning, retry-same-post, two-tap cancel), not a
     // fresh Send.
     private fun restoreUnconfirmedAttempt(record:JSONObject) {
         if(StagedUpload.unconfirmedAttempt(record)) {setAmbiguous();return}
         // A durable consumed-without-linkage marker contradicts a plain ready
-        // state: fail closed, never claim ready (I2 central predicate).
+        // state: fail closed, never claim ready .
         if(consumedUnresolved) {markConsumedUnresolved();return}
         if(priorUnresolved) {
             // Honest ready state: an earlier rotated-away send may already be
@@ -648,9 +648,9 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     // Two-tap cancel while ambiguous (release K0/W0 semantics: its own copy
     // contemplates both cancelling and sending again AFTER checking the
     // room). First tap warns, second proceeds - an unrepairable retry can no
-    // longer trap the owner, without inventing a no-post status (I2).
+    // longer trap the owner, without inventing a no-post status .
     private var cancelWarned=false
-    // Centralized cancellation safety (I2): remote DELETE only when no
+    // Centralized cancellation safety: remote DELETE only when no
     // uncertainty marker is set. Consults the DURABLE record predicate, not
     // just in-session flags, so a flag not yet restored (early-resume
     // failure before ready/complete) cannot reopen plain remote DELETE.
@@ -659,19 +659,19 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
         if(posting)return
         if(cancelUnsafe() && !cancelWarned) {cancelWarned=true;status.text="A post may already exist. Check the room before cancelling or sending again.";return}
         job?.cancel();ready=false;send.isEnabled=false
-        // Latched persistence uncertainty (I2): neither local removal nor a
+        // Latched persistence uncertainty: neither local removal nor a
         // remote DELETE is safe while the durable state is unknown.
         if(persistenceUnknown || host.session.stagedUploadsUnknown()) {status.text="The local save state is uncertain - nothing was deleted or sent. Restart the app, then check the room.";return}
-        // Blocked removal is shown honestly (I2): a damaged store preserves
+        // Blocked removal is shown honestly: a damaged store preserves
         // the record and says nothing was deleted.
         // Retire BEFORE removal so a pending debounced draft save cannot
-        // re-add the record between the two (I2 terminal serialization).
+        // re-add the record between the two .
         retire()
         if(!removeRecord()) {status.text="Local staged records are damaged - removal is blocked to protect them. Nothing was deleted.";return}
         val id=upload
         if(id==null) {deleteStagedFiles();status.text="Local upload cancelled.";return}
         if(cancelUnsafe()) {
-            // I2: DELETE on a possibly-CONSUMED upload has no grounded effect
+            // DELETE on a possibly-CONSUMED upload has no grounded effect
             // semantics - never delete a remote attachment blindly. Local
             // abandon only; an unposted staged upload expires server-side
             // (release X0 copy), a landed post is managed from the room.
@@ -687,6 +687,6 @@ class AttachmentComposer(context:Context,private val room:Room,private val uri:U
     }
 }
 
-// Actual original source (restart patch read Nov 11 23:30:32 EST):
+//
 // only a 409 upload_bytes_inconsistent forces a fresh upload.
 internal fun uploadMustRestart(error:ApiException)=error.status==409 && error.code=="upload_bytes_inconsistent"

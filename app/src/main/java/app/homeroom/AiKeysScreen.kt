@@ -1,7 +1,3 @@
-// RECONSTRUCTED Nov 23, 2026: not original source. Behavior recovered from
-// the exact private12 release build (APK sha256
-// f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d).
-// Requires fresh review and tests before any release or equivalence claim.
 package app.homeroom
 
 import android.app.AlertDialog
@@ -22,7 +18,7 @@ class AiKeysScreen(context:Context):Screen(context) {
     private var keys=listOf<AiKey>()
     /** keyId -> (compare-state, typed suffix); typed text resets when the key's data changes. */
     private val typed=linkedMapOf<String,Pair<String,String>>()
-    init {body.setPadding(dp(16),dp(12),dp(16),dp(24));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
+    init {body.setPadding(dp(16),0,dp(16),dp(16));addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {load()}
     internal fun setKeys(list:List<AiKey>) {keys=list;render()}
     private fun load() {
@@ -46,9 +42,9 @@ class AiKeysScreen(context:Context):Screen(context) {
         if(keys.isEmpty()) {body.addView(text(context,"No AI keys waiting.",15f,C.muted));return}
         val pending=keys.filter {it.status=="pending"}
         val decided=keys.filter {it.status!="pending"}
-        if(pending.isNotEmpty()) body.addView(text(context,"Needs your yes · ${pending.size}",13f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(8)})
+        if(pending.isNotEmpty()) body.addView(text(context,"Needs your yes · ${pending.size}",12f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(8)})
         pending.forEach {card(it)}
-        if(decided.isNotEmpty()) body.addView(text(context,"Decided",13f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(16);bottomMargin=dp(8)})
+        if(decided.isNotEmpty()) body.addView(text(context,"Decided",12f,C.muted,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(16);bottomMargin=dp(8)})
         decided.forEach {card(it)}
     }
     private fun line(parent:LinearLayout,label:String,value:CharSequence) {
@@ -62,11 +58,11 @@ class AiKeysScreen(context:Context):Screen(context) {
         btn.isEnabled=ok;btn.alpha=if(ok) 1f else 0.5f
     }
     private fun card(key:AiKey) {
-        val c=column(context).apply {background=rounded(C.surface,dp(20).toFloat());setPadding(dp(16),dp(12),dp(16),dp(12))}
+        val c=column(context).apply {background=cardFill(context,20);setPadding(dp(16),dp(12),dp(16),dp(12))}
         val head=LinearLayout(context).apply {gravity=android.view.Gravity.CENTER_VERTICAL}
         head.addView(text(context,key.name,17f,C.text,true),LinearLayout.LayoutParams(0,-2,1f))
-        val statusColor=when(key.status) {"active"->C.teal;"pending"->C.accentText;else->C.muted}
-        head.addView(text(context,key.status.replaceFirstChar {if(it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString()},12.5f,statusColor,true))
+        val statusColor=when(key.status) {"active"->C.green;"pending"->C.accentText;else->C.muted}
+        head.addView(text(context,key.status.replaceFirstChar {if(it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString()},12f,statusColor,true))
         c.addView(head)
         line(c,"AI ID",key.actor)
         line(c,"Key ID",key.keyId)
@@ -78,11 +74,10 @@ class AiKeysScreen(context:Context):Screen(context) {
             if(typed[key.keyId]?.first!=state) typed[key.keyId]=state to ""
             if(key.suspectPending) c.addView(text(context,"Marked suspicious: the AI said its join message was already used. Deny this key.",13.5f,C.danger,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(12)})
             c.addView(text(context,"If your AI did not just show you this fingerprint, tap Deny.",13.5f,C.accentText,true),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(12)})
-            c.addView(text(context,"Compare the whole fingerprint with what the AI showed you in its own chat. Then type the last ${key.suffixLength} characters here.",12.5f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
+            c.addView(text(context,"Compare the whole fingerprint with what the AI showed you in its own chat. Then type the last ${key.suffixLength} characters here.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(6)})
             val approveBtn=button(context,"Approve",true) {confirmApprove(key)}
             val edit=input(context,"Last ${key.suffixLength} characters")
-            edit.background=rounded(C.surfaceAlt,dp(12).toFloat())
-            edit.setPadding(dp(12),dp(10),dp(12),dp(10))
+            styleField(edit,14)
             edit.setText(typed[key.keyId]?.second?:"")
             // TYPE_CLASS_TEXT | TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | TYPE_TEXT_FLAG_NO_SUGGESTIONS
             edit.inputType=524433

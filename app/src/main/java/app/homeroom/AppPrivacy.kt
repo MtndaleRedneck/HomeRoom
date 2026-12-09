@@ -25,7 +25,7 @@ class AppLock(private val host:MainActivity,private val unlocked:()->Unit) {
     private var authenticating=false
     private var enabling=false
     private var overlay:View?=null
-    // Capture-under-lock gate (I2, Nov 24): MainActivity blocks the nav
+    // Capture-under-lock gate: MainActivity blocks the nav
     // backdrop capture while the cover is up - the cover is a sibling overlay,
     // not part of the captured column.
     val coverShowing:Boolean get()=overlay!=null
@@ -98,7 +98,7 @@ class AppLock(private val host:MainActivity,private val unlocked:()->Unit) {
 }
 
 class PrivacyScreen(context:Context):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     init {addView(android.widget.ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {render()}
     private fun render() {

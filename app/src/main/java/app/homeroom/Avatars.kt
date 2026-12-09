@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 /** Pictures for the owner and for AIs. They are private to the HomeRoom server and fetched with the app's own session. */
-// RECONSTRUCTED: avatar upload payload; the release posts
+// Avatar upload payload; the release posts
 // {"image": {"mime_type": "image/jpeg", "base64": ...}} (or image null to remove).
 data class AvatarUpload(val mimeType: String, val base64: String)
 
@@ -62,7 +62,7 @@ object Avatars {
         return s
     }
 
-    // RECONSTRUCTED: letter-initial avatar shown until (or unless) a picture loads.
+    // Letter-initial avatar shown until (or unless) a picture loads.
     private fun avatar(context: Context, name: String, color: Int, size: Int, square: Boolean = false): View =
         TextView(context).apply {
             text = name.trim().firstOrNull()?.uppercase() ?: "?"

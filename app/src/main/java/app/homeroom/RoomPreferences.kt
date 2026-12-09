@@ -7,7 +7,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 class RoomPreferencesScreen(context:Context,private val room:Room):Screen(context) {
-    private val body=column(context).apply {setPadding(dp(16),dp(12),dp(16),dp(24))}
+    private val body=column(context).apply {setPadding(dp(16),0,dp(16),dp(16))}
     private var busy=false
     init {addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))}
     override fun onShow() {load()}

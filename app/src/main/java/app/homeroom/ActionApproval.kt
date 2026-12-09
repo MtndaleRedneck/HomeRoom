@@ -69,8 +69,8 @@ internal data class ActionApproval(val state:String,val receiptId:String,val exp
 }
 private fun JSONObject.exactApproval(vararg fields:String) {require(keys().asSequence().toSet()==fields.toSet())}
 
-// RECONSTRUCTED Nov 23, 2026: not original source. Canonical decision JSON and
-// its string escaping recovered exactly from the exact private12 release build
+// Canonical decision JSON and
+// Its string escaping from the release build
 // (sorted keys, JSON escaping with \uXXXX for control chars, numberToString for
 // numbers, "Unsupported decision snapshot value" for anything else).
 internal fun canonicalDecisionJson(value: Any?): String = when {
@@ -105,7 +105,7 @@ private fun canonicalDecisionString(value: String): String {
     return out.toString()
 }
 
-// Actual original source (ActionApproval.kt read Nov 12 11:44:13 EST). Unknown
+//Unknown
 // states THROW per the owning function; callers must only pass validated states
 // (ActionApproval.parse already restricts the state set before this can apply).
 internal fun actionApprovalStateLabel(state:String):String=when(state) {

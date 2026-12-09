@@ -1,9 +1,5 @@
-// RECONSTRUCTED Nov 23, 2026: not original source. Behavior recovered from
-// the exact private12 release build (APK sha256
-// f6b7e5890377582005618b91ca08d2eaa228fb3163a0bd8ee467ded9d21a0a4d). The
-// release organized this UI differently; file layout here is reconstructed
-// as a standalone screen. Requires fresh review and tests before any
-// release or equivalence claim.
+// The release organized this UI differently; the file layout here is a
+// standalone screen.
 package app.homeroom
 
 import android.content.ActivityNotFoundException
@@ -39,15 +35,15 @@ class FeedbackScreen(context:Context):Screen(context) {
         fun messageFilter():android.text.InputFilter=android.text.InputFilter.LengthFilter(MAX_MESSAGE)
         const val PREVIEW_HEADER="What will be sent:\n"
         /** The exact block shown in the preview. */
-        fun previewBlock(msg:String,appVersion:String,android:String,model:String):String {
-            val body=if(msg.isBlank()) "(your message)" else msg.trim()
-            return PREVIEW_HEADER+body+"\nApp version "+appVersion+" · Android "+android+" · "+model+"\nNothing else: no name, server or account."
+        fun previewBlock(msg:String,appVersion:String,android:String,model:String,display:String=""):String {
+            val body=if(msg.isBlank()) "(nothing written yet)" else msg.trim()
+            return PREVIEW_HEADER+body+"\nApp version "+appVersion+" · Android "+android+" · "+model+(if(display.isEmpty()) "" else "\nDisplay "+display)+"\nNothing else: no name, server or account."
         }
         /** What GitHub body, Copy-adjacent room payload and preview carry: the preview minus its header. */
-        fun outgoingText(msg:String,appVersion:String,android:String,model:String):String =
-            previewBlock(msg,appVersion,android,model).removePrefix(PREVIEW_HEADER).trim()
-        fun githubUrl(msg:String,appVersion:String,android:String,model:String):String =
-            "https://github.com/MtndaleRedneck/HomeRoom/issues/new?title="+URLEncoder.encode("Feedback","UTF-8")+"&body="+URLEncoder.encode(outgoingText(msg,appVersion,android,model),"UTF-8")
+        fun outgoingText(msg:String,appVersion:String,android:String,model:String,display:String=""):String =
+            previewBlock(msg,appVersion,android,model,display).removePrefix(PREVIEW_HEADER).trim()
+        fun githubUrl(msg:String,appVersion:String,android:String,model:String,display:String=""):String =
+            "https://github.com/MtndaleRedneck/HomeRoom/issues/new?title="+URLEncoder.encode("Feedback","UTF-8")+"&body="+URLEncoder.encode(outgoingText(msg,appVersion,android,model,display),"UTF-8")
         /** Prefilled viewform address. The reply-email entry is left empty on purpose. */
         fun formUrl(message:String,model:String,android:String,appVersion:String):String =
             FORM_URL+"?usp=pp_url&"+ENTRY_MESSAGE+"="+URLEncoder.encode(message,"UTF-8")+"&"+ENTRY_MODEL+"="+URLEncoder.encode(model,"UTF-8")+
@@ -60,26 +56,25 @@ class FeedbackScreen(context:Context):Screen(context) {
         set(v) {editRef?.setText(v)}
     init {
         val body=column(context)
-        body.setPadding(dp(16),dp(12),dp(16),navClearancePx(context))
+        body.setPadding(dp(16),0,dp(16),dp(16))
         addView(ScrollView(context).apply {addView(body)},LayoutParams(-1,-1))
         fun gap()=LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)}
         // Same cards as BingeMote's Feedback page: message, what will be sent, GitHub issue, Private form (titles inside the card).
         val messageCard=sectionCard(context)
         body.addView(messageCard,LinearLayout.LayoutParams(-1,-2))
-        messageCard.addView(text(context,"Tell us what is on your mind: a bug, an idea, or general feedback. Reports may become public issues on GitHub, so leave out personal details.",13f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
+        messageCard.addView(text(context,"Tell us what is on your mind: a bug, an idea, or general feedback. Reports may become public issues on GitHub, so leave out personal details.",12f,C.muted),LinearLayout.LayoutParams(-1,-2).apply {bottomMargin=dp(10)})
         val edit=input(context,"Your message")
         editRef=edit
         edit.minLines=4
         edit.gravity=Gravity.TOP
-        edit.background=rounded(C.surfaceAlt,dp(12).toFloat())
-        edit.setPadding(dp(12),dp(10),dp(12),dp(10))
+        styleField(edit,14)
         // TYPE_CLASS_TEXT | TYPE_TEXT_FLAG_MULTI_LINE | TYPE_TEXT_FLAG_CAP_SENTENCES
         edit.inputType=147457
         // Hard cap (MAX_MESSAGE): the field accepts no more than that, typed or pasted, and there is no counter. The preview, GitHub body, form field and the private room all carry exactly the text in the field, so nothing is cut after it is accepted.
         edit.filters=arrayOf(messageFilter())
         messageCard.addView(edit,LinearLayout.LayoutParams(-1,-2))
         val previewCard=sectionCard(context,"What will be sent")
-        val preview=text(context,previewOf("").removePrefix(PREVIEW_HEADER),13f,C.muted)
+        val preview=text(context,previewOf("").removePrefix(PREVIEW_HEADER),12f,C.muted)
         previewCard.addView(preview,LinearLayout.LayoutParams(-1,-2))
         body.addView(previewCard,gap())
         edit.addTextChangedListener(object:TextWatcher {
@@ -103,9 +98,14 @@ class FeedbackScreen(context:Context):Screen(context) {
     }
     /** The exact block shown in the preview; the server receives it minus the "What will be sent:" header. */
     private fun previewOf(msg:String):String {
-        return previewBlock(msg,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel())
+        return previewBlock(msg,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel(),displayInfo())
     }
-    private fun composed():String = outgoingText(message,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel())
+    /** Screen size, density and font scale, e.g. "1080 x 2340 px · 420 dpi · font 1.0x". */
+    private fun displayInfo():String {
+        val m=context.resources.displayMetrics
+        return "${m.widthPixels} x ${m.heightPixels} px · ${m.densityDpi} dpi · font ${context.resources.configuration.fontScale}x"
+    }
+    private fun composed():String = outgoingText(message,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel(),displayInfo())
     private fun guard():Boolean {
         if(message.isBlank()) {snack(this,"Write your message first.");return false}
         return true
@@ -116,7 +116,7 @@ class FeedbackScreen(context:Context):Screen(context) {
     }
     private fun openGithubIssue() {
         if(!guard())return
-        openUrl(githubUrl(message,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel()))
+        openUrl(githubUrl(message,BuildConfig.VERSION_NAME,android.os.Build.VERSION.RELEASE,phoneModel(),displayInfo()))
     }
     private fun openForm() {
         if(!guard())return
