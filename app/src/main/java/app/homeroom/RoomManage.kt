@@ -46,7 +46,9 @@ object RoomManage {
     suspend fun rename(api: ApiClient, room: Room, name: String): RenameResult {
         return try {
             val out = api.roomMutation(room.id, "rename", JSONObject().put("display_name", name).put("metadata_version", room.metadataVersion))
-            RenameResult.Saved(room.copy(name = name, metadataVersion = out.optInt("metadata_version", room.metadataVersion + 1)))
+            // No local guess: without the server's version the next change would carry a stale one, so a bare answer counts as failed.
+            if (!out.has("metadata_version")) RenameResult.Failed
+            else RenameResult.Saved(room.copy(name = name, metadataVersion = out.getInt("metadata_version")))
         } catch (e: SessionEndedException) { throw e
         } catch (e: ApiException) { if (e.status == 409) RenameResult.Conflict else RenameResult.Failed
         } catch (_: Exception) { RenameResult.Failed }

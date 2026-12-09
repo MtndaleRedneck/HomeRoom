@@ -85,6 +85,10 @@ class RoomManageTest {
         s.takeRequest();val b=JSONObject(s.takeRequest().body.readUtf8())
         assertEquals("Beta",b.getString("display_name"));assertEquals(4,b.getInt("metadata_version"))
     }
+    @Test fun renameAnswerWithoutAServerVersionIsNotInventedSuccess()=fixture {s,_,api->
+        bootstrap(s);json(s,200,"""{"room_id":"r1","display_name":"Beta"}""")
+        assertTrue(RoomManage.rename(api,room,"Beta") is RenameResult.Failed)
+    }
     @Test fun renameConflictAndFailureAreDistinct()=fixture {s,_,api->
         bootstrap(s);json(s,409,"""{"error":"room_version_conflict"}""");json(s,500,"""{"error":"boom"}""")
         assertTrue(RoomManage.rename(api,room,"Beta") is RenameResult.Conflict)
