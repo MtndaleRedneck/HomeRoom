@@ -60,7 +60,11 @@ class RoomInfoScreen(context: Context, private val room: Room) : Screen(context)
                     host.onRoomDeleted(room.id)
                 }
                 catch (e: SessionEndedException) { host.onSessionEnded(e) }
-                catch (e: ApiException) { snack(this@RoomInfoScreen, if (e.status == 404) "This server can't delete rooms yet." else "Couldn't delete the room. Try again."); busy = false }
+                catch (e: ApiException) {
+                    // A repeat call after a successful delete answers 403 not_member (or 404): the room is already gone.
+                    if (e.status == 403 || e.status == 404) host.onRoomDeleted(room.id)
+                    else { snack(this@RoomInfoScreen, if (e.status == 409) "The room changed. Go back, open it again and retry." else "Couldn't delete the room. Try again."); busy = false }
+                }
                 catch (_: Exception) { snack(this@RoomInfoScreen, "Couldn't delete the room. Try again."); busy = false }
             }
         }.showTracked()
