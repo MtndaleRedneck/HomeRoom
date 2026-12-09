@@ -35,8 +35,7 @@ android {
         applicationId 'app.homeroom'
         minSdk 26
         targetSdk 34
-        // 1.7: Settings/bottom-bar alignment release over the live 1.6
-        // (versionCode 11). versionCode must be strictly above 11.
+        // versionCode must stay strictly above the live release's (19 at 1.11.3).
         versionCode 20
         versionName '1.11.4'
     }

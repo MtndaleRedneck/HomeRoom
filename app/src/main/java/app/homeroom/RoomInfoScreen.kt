@@ -20,6 +20,10 @@ class RoomInfoScreen(context: Context, private var room: Room) : Screen(context)
         card.addView(roomIcon(context, room, host.session.serverUrl, 96), LinearLayout.LayoutParams(dp(96), dp(96)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         card.addView(text(context, room.name, 18f, C.text, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
         body.addView(card, LinearLayout.LayoutParams(-1, -2))
+        if (!RoomManage.available(host.api)) {
+            body.addView(text(context, "This server does not support renaming or deleting rooms yet.", 14f, C.muted).apply { setPadding(0, dp(14), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
+            return
+        }
         val renameCard = sectionCard(context, "Rename room")
         val nameField = input(context, "Room name").apply { styleField(this, 14); setText(room.name); maxLines = 1 }
         renameCard.addView(nameField, LinearLayout.LayoutParams(-1, -2))
@@ -40,14 +44,18 @@ class RoomInfoScreen(context: Context, private var room: Room) : Screen(context)
         busy = true
         screenScope.launch {
             try {
-                host.api.roomMutation(room.id, "rename", JSONObject().put("display_name", value).put("metadata_version", room.metadataVersion))
-                room = room.copy(name = value, metadataVersion = room.metadataVersion + 1)
-                host.onRoomRenamed(room)
-                snack(this@RoomInfoScreen, "Name saved.")
-                host.onBackPressedDispatcher.onBackPressed()
+                when (val r = RoomManage.rename(host.api, room, value)) {
+                    is RenameResult.Saved -> {
+                        room = r.room
+                        host.onRoomRenamed(room)
+                        snack(this@RoomInfoScreen, "Name saved.")
+                        host.onBackPressedDispatcher.onBackPressed()
+                    }
+                    RenameResult.Conflict -> snack(this@RoomInfoScreen, "The room changed. Go back, open it again and retry.")
+                    RenameResult.Failed -> snack(this@RoomInfoScreen, "Couldn't save the name. Try again.")
+                }
             }
             catch (e: SessionEndedException) { host.onSessionEnded(e) }
-            catch (_: Exception) { snack(this@RoomInfoScreen, "Couldn't save the name. Try again.") }
             finally { busy = false }
         }
     }
@@ -57,16 +65,13 @@ class RoomInfoScreen(context: Context, private var room: Room) : Screen(context)
             busy = true
             screenScope.launch {
                 try {
-                    host.api.roomMutation(room.id, "delete", JSONObject().put("metadata_version", room.metadataVersion))
-                    host.onRoomDeleted(room.id)
+                    when (RoomManage.delete(host.api, room)) {
+                        DeleteResult.Deleted -> host.onRoomDeleted(room.id)
+                        DeleteResult.Conflict -> { snack(this@RoomInfoScreen, "The room changed. Go back, open it again and retry."); busy = false }
+                        DeleteResult.Failed -> { snack(this@RoomInfoScreen, "Couldn't delete the room. Try again."); busy = false }
+                    }
                 }
                 catch (e: SessionEndedException) { host.onSessionEnded(e) }
-                catch (e: ApiException) {
-                    // A repeat call after a successful delete answers 403 not_member (or 404): the room is already gone.
-                    if (e.status == 403 || e.status == 404) host.onRoomDeleted(room.id)
-                    else { snack(this@RoomInfoScreen, if (e.status == 409) "The room changed. Go back, open it again and retry." else "Couldn't delete the room. Try again."); busy = false }
-                }
-                catch (_: Exception) { snack(this@RoomInfoScreen, "Couldn't delete the room. Try again."); busy = false }
             }
         }.showTracked()
     }

@@ -73,7 +73,7 @@ class ProfileScreen(context:Context):Screen(context) {
         body.addView(serverCard,LinearLayout.LayoutParams(-1,-2).apply {topMargin=dp(14)})
     }
     private fun confirmChangeServer(serverHost:String) {
-        android.app.AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Change server?").setMessage("This signs this phone out of "+serverHost+". To connect again you will need a new connection link from your server's connect page.").setNegativeButton("Cancel",null).setPositiveButton("Sign out") {_,_->
+        android.app.AlertDialog.Builder(context,R.style.Theme_HomeRoom_Dialog).setTitle("Change server?").setMessage("This signs this phone out of "+serverHost+" and erases any unsent staged attachments. To connect again you will need a new connection link from your server's connect page.").setNegativeButton("Cancel",null).setPositiveButton("Sign out") {_,_->
             host.scope.launch {
                 host.session.fcmRegisteredToken?.let {token->try {host.api.unregisterPushToken(token)}catch(_:Exception) {}}
                 try {host.api.logout()}catch(_:Exception) {}
