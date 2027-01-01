@@ -28,7 +28,7 @@ concurrency:
   group: static-analysis-${{ github.ref }}
   cancel-in-progress: false   # never cancel builders' runs; wait our turn
 
-# Android Lint needs a build; HomeRoom has no wrapper, so it uses gradle 9.9.2 via setup-gradle. CodeQL is separate (codeql.yml).
+# Android Lint needs a build; it uses gradle 9.9.4 via setup-gradle, the wrapper's version. CodeQL is separate (codeql.yml).
 jobs:
   lint:
     name: Android Lint (report-only)
@@ -45,7 +45,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: '9.9.4'   # HomeRoom has no wrapper; same pin as homeroom-build.yml
+          gradle-version: '9.9.4'   # same pin as homeroom-build.yml and the wrapper
       - name: Run Android Lint (report-only)
         run: gradle --no-daemon -I .github/analysis/lint-sarif.init.gradle lint --continue
       - name: Collect lint reports
