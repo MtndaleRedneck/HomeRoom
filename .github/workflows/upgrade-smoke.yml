@@ -27,7 +27,7 @@ jobs:
           ls -l /dev/kvm || true
 
       - name: Install-over upgrade smoke on an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           target: google_apis
@@ -107,7 +107,7 @@ jobs:
 
       - name: Upload upgrade smoke screenshot
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: upgrade-smoke-screenshot
           path: upgrade-smoke.png

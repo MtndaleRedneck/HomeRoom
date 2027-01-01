@@ -858,8 +858,11 @@ class ApiClient(
                 if (type !in setOf("image/png", "image/jpeg", "image/webp", "image/gif")) {
                     throw ApiException(0, "unsupported_preview_type")
                 }
-                val bytes = response.body!!.bytes()
-                if (bytes.isEmpty() || bytes.size > maxBytes) throw ApiException(0, "preview_size_limit")
+                // Read at most one byte past the cap, so an oversized reply is never held in memory.
+                val source = response.body!!.source()
+                if (source.request(maxBytes + 1L)) throw ApiException(0, "preview_size_limit")
+                val bytes = source.readByteArray()
+                if (bytes.isEmpty()) throw ApiException(0, "preview_size_limit")
                 bytes to type
             }
         }

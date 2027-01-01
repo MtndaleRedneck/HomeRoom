@@ -281,7 +281,7 @@ class MainActivity : AppCompatActivity() {
     // or no rooms loaded -> toast; unreadable share -> toast. The intent is
     // consumed after reading so rotation does not retrigger it. The release's
     // busy-deferral copy and the homeroom_test_alert / approval_page extras
-    // In J are NOT in this tree (noted in docs/SOURCE-GAPS.md).
+    // In J are NOT in this tree.
     private fun onShareIntent(intent: android.content.Intent?) {
         if (intent?.action != android.content.Intent.ACTION_SEND ||
             !intent.hasExtra(android.content.Intent.EXTRA_STREAM)) return
